@@ -1,0 +1,24 @@
+{
+  "name": "dc-motors-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3001",
+    "build": "next build && node scripts/prepare-standalone.mjs",
+    "build:pages": "node scripts/build-pages.mjs",
+    "start": "node scripts/start.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "playwright test",
+    "test:pages": "playwright test --config=playwright.pages.config.js"
+  },
+  "dependencies": {
+    "lucide-react": "1.57.0",
+    "next": "16.4.6",
+    "nodemailer": "10.6.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": { "@playwright/test": "1.65.2", "smtp-server": "3.19.1" }
+}

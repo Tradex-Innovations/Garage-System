@@ -1,0 +1,34 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { CalendarDays, ChevronDown, Clock3, Mail, MapPin, Menu, MessageCircle, Phone, Receipt, X } from 'lucide-react';
+import { site } from '../lib/site';
+import { withBasePath } from '../lib/hosting';
+
+export function Header() {
+  const [open, setOpen] = useState(false);
+  return <>
+    <a className="dc-skip" href="#main">Skip to content</a>
+    <div className="dc-utility"><div className="dc-container"><span><MapPin size={15} />Cheltenham</span><div><span className="dc-hours"><Clock3 size={15} />Mon–Fri 9:30–18:00 · Sat 9:30–15:00</span><a href={`tel:${site.telephone}`}><Phone size={15} />{site.phone}</a><a href="https://billing.dcmotorsltd.co.uk/" target="_blank" rel="noreferrer"><Receipt size={15} />View & pay invoice</a></div></div></div>
+    <header className="dc-header"><div className="dc-container dc-nav">
+      <Link className="dc-logo" href="/" aria-label="DC Motors home"><img src={withBasePath('/dc-motors-logo.png')} width="205" height="46" alt="DC Motors UK" /></Link>
+      <nav aria-label="Main navigation" id="main-navigation" className={`dc-nav-links ${open ? 'dc-nav-open' : ''}`} onClick={() => setOpen(false)}>
+        <Link href="/#services">Our services<ChevronDown size={15} /></Link>
+        <Link href="/#customise">Wraps & branding</Link>
+        <Link href="/#about">Our workshop</Link>
+        <Link href="/#mot">Check MOT</Link>
+        <Link href="/contact/">Contact</Link>
+      </nav>
+      <Link className="dc-btn dc-primary dc-nav-book" href="/book/"><CalendarDays size={18} />Book a visit</Link>
+      <button className="dc-menu" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+    </div></header>
+  </>;
+}
+
+export function Footer() {
+  return <>
+    <footer className="dc-footer"><div className="dc-container"><div className="dc-footer-top"><Link className="dc-logo" href="/"><img src={withBasePath('/dc-motors-logo.png')} width="190" height="43" alt="DC Motors UK" /></Link><a href={`mailto:${site.email}`}><Mail size={18} />{site.email}</a><a href="https://billing.dcmotorsltd.co.uk/" target="_blank" rel="noreferrer"><Receipt size={18} />View & pay invoice</a><Link href="/privacy/">Privacy & cookies</Link></div><div className="dc-footer-bottom"><span>© {new Date().getFullYear()} DC Motors Ltd.</span><span>{site.address}</span></div></div></footer>
+    <div className="dc-mobile-actions"><a href={`tel:${site.telephone}`}><Phone size={19} />Call</a><a href={site.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={19} />WhatsApp</a><Link href="/book/" className="dc-mobile-book"><CalendarDays size={19} />Book a visit</Link></div>
+  </>;
+}

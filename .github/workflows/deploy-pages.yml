@@ -1,9 +1,10 @@
-name: Deploy to GitHub Pages
+name: Deploy DC Motors website to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
+      - 'Website/**'
       - 'Prototype/app/**'
       - 'Prototype/components/**'
       - 'Prototype/lib/**'
@@ -38,21 +39,39 @@ jobs:
         with:
           node-version: '24'
           cache: npm
-          cache-dependency-path: Prototype/package-lock.json
+          cache-dependency-path: |
+            Website/package-lock.json
+            Prototype/package-lock.json
       - name: Configure Pages
         id: pages
         uses: actions/configure-pages@v5
-      - name: Install dependencies
+      - name: Install website dependencies
+        working-directory: Website
         run: npm ci
-      - name: Build static site
-        run: npm run build
+      - name: Check website backend modules
+        working-directory: Website
+        run: npm test
+      - name: Build customer website
+        working-directory: Website
+        run: npm run build:pages
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          PAGES_SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
           NEXT_TELEMETRY_DISABLED: '1'
+      - name: Install admin demo dependencies
+        run: npm ci
+      - name: Build admin demo
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}/admin
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Keep admin demo under its own URL
+        working-directory: .
+        run: cp -R Prototype/out Website/out/admin
       - name: Upload site
         uses: actions/upload-pages-artifact@v4
         with:
-          path: Prototype/out
+          path: Website/out
 
   deploy:
     needs: build

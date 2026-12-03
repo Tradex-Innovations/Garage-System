@@ -1,0 +1,143 @@
+import { test, expect } from '@playwright/test';
+import { createServer } from 'node:http';
+
+test('homepage and all customer routes work without the admin demonstration', async ({ page }) => {
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Your car.');
+  await expect(page.getByRole('link', { name: /Workshop demo/ })).toHaveCount(0);
+  await expect(page.locator('.dc-services > a')).toHaveCount(5);
+  for (const slug of ['mot', 'servicing', 'repairs', 'wrapping', 'branding']) {
+    await page.goto(`/services/${slug}/`);
+    await expect(page.locator('h1')).toBeVisible();
+    await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`/services/${slug}/$`));
+  }
+  for (const route of ['/book/', '/quote/', '/contact/', '/privacy/']) {
+    const response = await page.goto(route); expect(response.status()).toBe(200);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('real MOT endpoint handles missing credentials and exposes the official alternative', async ({ page }) => {
+  await page.goto('/#mot');
+  await page.getByLabel('Vehicle registration for MOT').fill('AB12 CDE');
+  await page.getByRole('button', { name: 'Check MOT', exact: true }).click();
+  await expect(page.locator('.dc-mot-feedback[role=alert]')).toContainText('temporarily unavailable');
+  await expect(page.getByRole('link', { name: 'Use the official GOV.UK checker' })).toHaveAttribute('href', 'https://www.gov.uk/check-mot-history');
+});
+
+test('MOT UI renders test history and passes the correct registration into the enquiry', async ({ page }) => {
+  // Only this test intercepts the provider result; production never uses a fixture.
+  await page.route('**/api/mot?**', route => route.fulfill({ json: { registration: 'AB12CDE', make: 'FORD', model: 'FOCUS', colour: 'BLUE', fuel: 'Petrol', status: 'failed', expiryDate: '2027-01-14', firstTestDue: null, recall: 'Yes', checkedAt: '2026-12-02T10:00:00Z', tests: [{ date: '2026-12-01', result: 'FAILED', expiryDate: null, mileage: '45000', mileageUnit: 'miles', testNumber: '123456789012', defects: [{ text: 'Tyre unsafe', type: 'DANGEROUS', dangerous: true }] }] } }));
+  await page.goto('/#mot');
+  await page.getByLabel('Vehicle registration for MOT').fill('AB12CDE');
+  await page.getByRole('button', { name: 'Check MOT', exact: true }).click();
+  await expect(page.getByText('Latest test failed', { exact: true })).toBeVisible();
+  await expect(page.getByText('An outstanding safety recall is recorded.', { exact: false })).toBeVisible();
+  await page.getByText('View test history (1)', { exact: true }).click();
+  await expect(page.getByText('Tyre unsafe', { exact: false })).toBeVisible();
+  await page.getByRole('button', { name: 'Request an MOT', exact: true }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('dialog').getByLabel('Vehicle registration', { exact: true })).toHaveValue('AB12CDE');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).not.toBeVisible();
+});
+
+test('enquiry survives a delivery failure and reports a successful response only after sending', async ({ page }) => {
+  let sends = 0;
+  await page.route('**/api/enquiries', async route => {
+    if (route.request().method() === 'GET') return route.continue();
+    sends++;
+    if (sends === 1) return route.fulfill({ status: 502, json: { error: 'Your enquiry could not be sent. Please try again.', code: 'EMAIL_DELIVERY_FAILED' } });
+    await new Promise(resolve => setTimeout(resolve, 300));
+    return route.fulfill({ json: { reference: 'DC-TEST-ONLY' } });
+  });
+  await page.goto('/book/?service=mot&registration=AB12CDE');
+  await expect(page.getByLabel('Vehicle registration', { exact: true })).toHaveValue('AB12CDE');
+  await page.getByLabel('Make & model').fill('Ford Focus');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByLabel('Your name').fill('Fictional Customer');
+  await page.getByLabel('Phone number').fill('07700 900123');
+  await page.getByLabel('Email address').fill('test@example.com');
+  await page.getByRole('checkbox', { name: /I have read/ }).check();
+  await page.getByRole('button', { name: 'Send enquiry' }).click();
+  await expect(page.locator('.dc-error[role=alert]')).toContainText('could not be sent');
+  await expect(page.getByLabel('Your name')).toHaveValue('Fictional Customer');
+  await expect(page.getByRole('heading', { name: 'Enquiry sent.' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Send enquiry' }).click();
+  await expect(page.getByRole('button', { name: 'Sending…' })).toBeDisabled();
+  await expect(page.getByRole('heading', { name: 'Enquiry sent.' })).toBeVisible();
+  await expect(page.getByText('DC-TEST-ONLY', { exact: true })).toBeVisible();
+  expect(sends).toBe(2);
+});
+
+test('actual missing-email configuration returns a failure, not a saved browser record', async ({ page }) => {
+  await page.goto('/contact/');
+  await page.getByLabel('Vehicle registration', { exact: true }).fill('AB12CDE');
+  await page.getByLabel('Make & model').fill('Ford Focus');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByLabel('Your name').fill('Fictional Customer');
+  await page.getByLabel('Phone number').fill('07700 900123');
+  await page.getByLabel('Email address').fill('test@example.com');
+  await page.getByRole('checkbox', { name: /I have read/ }).check();
+  // The anti-abuse token deliberately requires the form to have been open briefly.
+  await page.waitForTimeout(2100);
+  await page.getByRole('button', { name: 'Send enquiry' }).click();
+  await expect(page.locator('.dc-error[role=alert]')).toContainText('Email enquiries are temporarily unavailable');
+  expect(await page.evaluate(() => localStorage.length)).toBe(0);
+});
+
+test('preferred visit and a real photo are included in the email enquiry payload', async ({ page }) => {
+  let sent;
+  // Receive the browser's actual multipart upload. Chromium's request-inspection
+  // API omits uploaded file bytes, so postDataBuffer() cannot verify attachments.
+  const receiver = createServer(async (request, response) => {
+    const headers = { 'Access-Control-Allow-Origin': 'http://127.0.0.1:3011', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Content-Type': 'application/json' };
+    if (request.method === 'OPTIONS') { response.writeHead(204, headers); response.end(); return; }
+    const chunks = []; for await (const chunk of request) chunks.push(chunk);
+    sent = await new Response(Buffer.concat(chunks), { headers: { 'Content-Type': request.headers['content-type'] } }).formData();
+    response.writeHead(200, headers); response.end(JSON.stringify({ reference: 'DC-PHOTO-TEST' }));
+  });
+  await new Promise(resolve => receiver.listen(0, '127.0.0.1', resolve));
+  try {
+    await page.route('**/api/enquiries', route => route.request().method() === 'POST' ? route.continue({ url: `http://127.0.0.1:${receiver.address().port}/enquiry` }) : route.continue());
+  await page.goto('/quote/');
+  await page.getByLabel('Vehicle registration', { exact: true }).fill('AB12CDE');
+  await page.getByLabel('Make & model').fill('Ford Focus');
+  await page.getByRole('checkbox', { name: 'I have a preferred date and time.' }).check();
+  await page.locator('.dc-visit-grid button:not(:disabled)').first().click();
+  const time = await page.getByLabel('Preferred time', { exact: true }).locator('option').nth(1).getAttribute('value') || await page.getByLabel('Preferred time', { exact: true }).locator('option').nth(1).textContent();
+  await page.getByLabel('Preferred time', { exact: true }).selectOption(time);
+  await page.getByLabel('Tell us about your project').fill('A blue colour-change wrap.');
+  await page.getByLabel('Attach photos', { exact: true }).setInputFiles('public/icon.png');
+  await page.getByRole('button', { name: 'Continue', exact: true }).click();
+  await page.getByLabel('Your name').fill('Fictional Customer');
+  await page.getByLabel('Phone number').fill('07700 900123');
+  await page.getByLabel('Email address').fill('test@example.com');
+  await page.getByRole('checkbox', { name: /I have read/ }).check();
+  await page.getByRole('button', { name: 'Send enquiry' }).click();
+  await expect(page.getByRole('heading', { name: 'Enquiry sent.' })).toBeVisible();
+  expect(sent.get('service')).toBe('wrapping'); expect(sent.get('date')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(sent.get('time')).toBe(time); expect(sent.get('photos').type).toBe('image/png'); expect(sent.get('photos').size).toBeGreaterThan(0);
+  } finally { await new Promise(resolve => receiver.close(resolve)); }
+});
+
+test('mobile navigation, keyboard interaction, images and layouts remain usable', async ({ page }, testInfo) => {
+  await page.goto('/');
+  if (testInfo.project.name === 'mobile') {
+    const menu = page.getByRole('button', { name: 'Open menu' }); await menu.click();
+    await page.getByRole('navigation').getByRole('link', { name: 'Contact', exact: true }).click();
+    await expect(page).toHaveURL(/\/contact\/?$/);
+    await page.goto('/');
+  }
+  for (const width of [360, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `page overflow at ${width}px`).toBe(true);
+  }
+  const brokenImages = await page.locator('img').evaluateAll(images => images.filter(i => i.complete && i.naturalWidth === 0).map(i => i.src));
+  expect(brokenImages).toEqual([]);
+  const missing = await page.request.get('/not-a-real-page/'); expect(missing.status()).toBe(404);
+  const invalid = await page.request.get('/api/mot?registration=invalid'); expect(invalid.status()).toBe(400);
+});
