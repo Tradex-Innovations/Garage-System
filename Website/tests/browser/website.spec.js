@@ -133,7 +133,7 @@ test('mobile navigation, keyboard interaction, images and layouts remain usable'
     await expect(page).toHaveURL(/\/contact\/?$/);
     await page.goto('/');
   }
-  for (const width of [360, 390, 768, 1024, 1440]) {
+  for (const width of [360, 390, 768, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `page overflow at ${width}px`).toBe(true);
   }

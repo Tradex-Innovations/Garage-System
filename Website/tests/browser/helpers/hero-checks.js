@@ -10,6 +10,12 @@ export function addHeroChecks(test, expect, base = '') {
     const media = await video.boundingBox();
     expect(hero.x).toBe(0); expect(hero.y).toBe(0);
     expect(media.width).toBe(hero.width); expect(media.height).toBe(hero.height);
+    const mobileActions = page.locator('.dc-mobile-actions');
+    if (await mobileActions.isVisible()) {
+      const toggle = await page.getByRole('button', { name: 'Pause background video' }).boundingBox();
+      const actions = await mobileActions.boundingBox();
+      expect(toggle.y + toggle.height).toBeLessThanOrEqual(actions.y);
+    }
     await expect(page.locator('.dc-home-chrome')).not.toHaveClass(/dc-home-chrome-solid/);
     await page.getByRole('button', { name: 'Pause background video' }).click();
     await expect.poll(() => video.evaluate(v => v.paused)).toBe(true);
