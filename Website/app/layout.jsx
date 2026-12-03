@@ -6,10 +6,10 @@ import { withBasePath } from '../lib/hosting';
 export function generateMetadata() {
   return {
     metadataBase: new URL(siteOrigin()),
-    title: { default: 'DC Motors | Servicing, MOT & Vehicle Wrapping in Cheltenham', template: '%s | DC Motors Cheltenham' },
-    description: 'Vehicle servicing, MOT preparation, mechanical repairs, colour-change wraps and fleet branding in Cheltenham. Check your MOT and contact DC Motors.',
+    title: { default: 'DC Motors | MOT, Servicing & Repairs in Cheltenham', template: '%s | DC Motors Cheltenham' },
+    description: 'MOT testing, full and major servicing, MOT + service packages, diagnostic checks, clutch replacement and general repairs in Cheltenham. Contact DC Motors.',
     robots: { index: indexable(), follow: indexable() },
-    openGraph: { type: 'website', locale: 'en_GB', siteName: 'DC Motors Ltd', images: [{ url: siteUrl('/website/hero.jpg'), width: 1600, height: 1067, alt: 'DC Motors automotive care in Cheltenham' }] },
+    openGraph: { type: 'website', locale: 'en_GB', siteName: 'DC Motors Ltd', images: [{ url: siteUrl('/website/hero-poster.jpg'), width: 1280, height: 720, alt: 'DC Motors automotive care in Cheltenham' }] },
     twitter: { card: 'summary_large_image' },
     icons: { icon: withBasePath('/icon.png') },
   };

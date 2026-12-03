@@ -9,10 +9,10 @@ import { staticHosting, withBasePath } from '../lib/hosting';
 import { emailDraft } from '../lib/email-draft.mjs';
 import EmailDraft from './EmailDraft';
 
-export default function EnquiryForm({ initialService = 'servicing', initialRegistration = '', initialDetails = '', readBookingQuery = false }) {
+export default function EnquiryForm({ initialService = 'full-service', initialRegistration = '', initialDetails = '', readBookingQuery = false }) {
   const [step, setStep] = useState(1);
   const [slug, setSlug] = useState(initialService);
-  const [form, setForm] = useState({ registration: initialRegistration, vehicle: '', details: initialDetails, name: '', email: '', phone: '', motPrep: false, privacy: false, website: '' });
+  const [form, setForm] = useState({ registration: initialRegistration, vehicle: '', details: initialDetails, name: '', email: '', phone: '', privacy: false, website: '' });
   const [visit, setVisit] = useState(false);
   const [preferred, setPreferred] = useState({ date: '', time: '' });
   const [photos, setPhotos] = useState([]);
@@ -23,7 +23,7 @@ export default function EnquiryForm({ initialService = 'servicing', initialRegis
   const [draft, setDraft] = useState(null);
   const submitting = useRef(false);
   const service = services.find(s => s.slug === slug) || services[1];
-  const quote = ['repairs', 'wrapping', 'branding'].includes(slug);
+  const quote = Boolean(service.requiresDetails);
   const update = (key, value) => setForm(old => ({ ...old, [key]: value }));
 
   async function refreshToken() {
@@ -79,8 +79,7 @@ export default function EnquiryForm({ initialService = 'servicing', initialRegis
       <div className="dc-form-grid"><label>Vehicle registration<input name="registration" required pattern="[A-Za-z0-9 ]{2,10}" maxLength={10} autoCapitalize="characters" spellCheck={false} placeholder="AB12 CDE" value={form.registration} onChange={e => update('registration', e.target.value.toUpperCase())} /></label><label>Make & model<input name="vehicle" required maxLength={100} placeholder="e.g. Volkswagen Golf" value={form.vehicle} onChange={e => update('vehicle', e.target.value)} /></label></div>
       <label className="dc-checkbox"><input type="checkbox" checked={visit} onChange={e => setVisit(e.target.checked)} /><span>I have a preferred date and time.</span></label>
       {visit && <PreferredVisit value={preferred} onChange={setPreferred} />}
-      {slug === 'mot' && <label className="dc-checkbox"><input type="checkbox" checked={form.motPrep} onChange={e => update('motPrep', e.target.checked)} />I’d also like an MOT preparation check.</label>}
-      <label>{quote ? 'Tell us about your project' : 'Anything we should know?'}<textarea name="details" rows={3} maxLength={3000} required={quote} placeholder={quote ? 'Describe the repair, finish or branding you have in mind…' : 'Tell us what your vehicle needs…'} value={form.details} onChange={e => update('details', e.target.value)} /></label>
+      <label>{quote ? 'Tell us what needs attention' : 'Anything we should know?'}<textarea name="details" rows={3} maxLength={3000} required={quote} placeholder={quote ? 'Describe the fault, warning lights or symptoms…' : 'Tell us what your vehicle needs…'} value={form.details} onChange={e => update('details', e.target.value)} /></label>
       {staticHosting ? <p className="dc-form-footnote"><Upload size={18} />You can attach photos when you send your email.</p> : <label className="dc-upload"><Upload size={20} /><span>Attach photos <small>Up to 3 JPG, PNG or WebP images. 5 MB each, 10 MB in total.</small></span><input aria-label="Attach photos" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={e => { const files = Array.from(e.target.files || []); if (files.length > 3 || files.some(f => f.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) || files.reduce((sum, f) => sum + f.size, 0) > 10 * 1024 * 1024) { setError('Choose up to 3 JPG, PNG or WebP images, under 5 MB each and 10 MB in total.'); e.target.value = ''; setPhotos([]); return; } setError(''); setPhotos(files); }} />{photos.length > 0 && <small>{photos.map(f => f.name).join(', ')}</small>}</label>}
       <button type="submit" className="dc-btn dc-primary"><CalendarDays />Continue</button>
     </> : <>

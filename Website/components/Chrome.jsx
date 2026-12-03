@@ -1,21 +1,28 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { CalendarDays, ChevronDown, Clock3, Mail, MapPin, Menu, MessageCircle, Phone, Receipt, X } from 'lucide-react';
 import { site } from '../lib/site';
 import { withBasePath } from '../lib/hosting';
 
-export function Header() {
+export function Header({ overlay = false }) {
   const [open, setOpen] = useState(false);
-  return <>
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!overlay) return;
+    const update = () => setScrolled(window.scrollY > 32);
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    return () => window.removeEventListener('scroll', update);
+  }, [overlay]);
+  return <div className={overlay ? `dc-home-chrome ${scrolled || open ? 'dc-home-chrome-solid' : ''}` : 'dc-chrome'}>
     <a className="dc-skip" href="#main">Skip to content</a>
     <div className="dc-utility"><div className="dc-container"><span><MapPin size={15} />Cheltenham</span><div><span className="dc-hours"><Clock3 size={15} />Mon–Fri 9:30–18:00 · Sat 9:30–15:00</span><a href={`tel:${site.telephone}`}><Phone size={15} />{site.phone}</a><a href="https://billing.dcmotorsltd.co.uk/" target="_blank" rel="noreferrer"><Receipt size={15} />View & pay invoice</a></div></div></div>
     <header className="dc-header"><div className="dc-container dc-nav">
       <Link className="dc-logo" href="/" aria-label="DC Motors home"><img src={withBasePath('/dc-motors-logo.png')} width="205" height="46" alt="DC Motors UK" /></Link>
       <nav aria-label="Main navigation" id="main-navigation" className={`dc-nav-links ${open ? 'dc-nav-open' : ''}`} onClick={() => setOpen(false)}>
         <Link href="/#services">Our services<ChevronDown size={15} /></Link>
-        <Link href="/#customise">Wraps & branding</Link>
         <Link href="/#about">Our workshop</Link>
         <Link href="/#mot">Check MOT</Link>
         <Link href="/contact/">Contact</Link>
@@ -23,7 +30,7 @@ export function Header() {
       <Link className="dc-btn dc-primary dc-nav-book" href="/book/"><CalendarDays size={18} />Book a visit</Link>
       <button className="dc-menu" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
     </div></header>
-  </>;
+  </div>;
 }
 
 export function Footer() {

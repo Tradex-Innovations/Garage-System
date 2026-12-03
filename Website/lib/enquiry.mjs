@@ -46,11 +46,11 @@ export function validateEnquiry(form, now = new Date()) {
   const registration = field(form, 'registration', 10, { required: true }).replace(/\s/g, '').toUpperCase();
   if (!/^[A-Z0-9]{2,8}$/.test(registration) || !/[A-Z]/.test(registration) || !/\d/.test(registration)) throw new PublicError('Enter a valid vehicle registration.');
   const vehicle = field(form, 'vehicle', 100, { required: true });
-  const details = field(form, 'details', 3000, { required: ['repairs', 'wrapping', 'branding'].includes(slug), multiline: true });
+  const details = field(form, 'details', 3000, { required: Boolean(service.requiresDetails), multiline: true });
   const date = field(form, 'date', 10), time = field(form, 'time', 5);
   if ((date && !preferredTimes(date, now).includes(time)) || (!date && time)) throw new PublicError('Choose a preferred date and time during workshop hours, within the next six months.');
   if (form.get('privacy') !== 'true') throw new PublicError('Please acknowledge the privacy notice before sending your enquiry.');
-  return { service: service.title, slug, name, email, phone, registration, vehicle, details, date, time, motPrep: form.get('motPrep') === 'true' };
+  return { service: service.title, slug, name, email, phone, registration, vehicle, details, date, time };
 }
 
 export async function validateAttachments(files) {
@@ -77,7 +77,7 @@ export function enquiryMessage(enquiry, reference, attachments = []) {
     ['Reference', reference], ['Service', enquiry.service], ['Name', enquiry.name], ['Email', enquiry.email],
     ['Phone', enquiry.phone], ['Registration', enquiry.registration], ['Vehicle', enquiry.vehicle],
     ['Preferred visit', enquiry.date ? `${enquiry.date} at ${enquiry.time} (Europe/London)` : 'No visit requested'],
-    ['MOT preparation', enquiry.motPrep ? 'Requested' : 'Not requested'], ['Message', enquiry.details || 'No additional message'],
+    ['Message', enquiry.details || 'No additional message'],
   ];
   return {
     subject: `[Website ${reference}] ${enquiry.service} · ${enquiry.registration}`,
