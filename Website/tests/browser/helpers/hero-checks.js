@@ -1,5 +1,5 @@
 export function addHeroChecks(test, expect, base = '') {
-  test('video hero plays, pauses, and keeps navigation and current services usable', async ({ page }) => {
+  test('clear video hero autoplays without controls and keeps navigation and current services usable', async ({ page }) => {
     const errors = []; page.on('pageerror', error => errors.push(error.message));
     await page.goto(`${base}/`);
     const video = page.locator('.dc-hero-video');
@@ -10,17 +10,12 @@ export function addHeroChecks(test, expect, base = '') {
     const media = await video.boundingBox();
     expect(hero.x).toBe(0); expect(hero.y).toBe(0);
     expect(media.width).toBe(hero.width); expect(media.height).toBe(hero.height);
-    const mobileActions = page.locator('.dc-mobile-actions');
-    if (await mobileActions.isVisible()) {
-      const toggle = await page.getByRole('button', { name: 'Pause background video' }).boundingBox();
-      const actions = await mobileActions.boundingBox();
-      expect(toggle.y + toggle.height).toBeLessThanOrEqual(actions.y);
+    await expect(page.locator('.dc-hero-shade, .dc-video-toggle')).toHaveCount(0);
+    expect(await video.evaluate(v => v.controls)).toBe(false);
+    for (const selector of ['.dc-home-chrome .dc-utility', '.dc-home-chrome .dc-header']) {
+      expect(await page.locator(selector).evaluate(el => getComputedStyle(el).borderBottomWidth)).toBe('0px');
     }
     await expect(page.locator('.dc-home-chrome')).not.toHaveClass(/dc-home-chrome-solid/);
-    await page.getByRole('button', { name: 'Pause background video' }).click();
-    await expect.poll(() => video.evaluate(v => v.paused)).toBe(true);
-    await page.getByRole('button', { name: 'Play background video' }).click();
-    await expect.poll(() => video.evaluate(v => v.paused)).toBe(false);
     await page.getByRole('button', { name: 'Get a repair quote', exact: true }).click();
     await expect(page.getByRole('dialog').getByLabel('How can we help?')).toHaveValue('general-repairs');
     await page.getByRole('button', { name: 'Close enquiry' }).click();
@@ -47,7 +42,7 @@ export function addHeroChecks(test, expect, base = '') {
     } finally { await context.close(); }
   });
 
-  test('video starts on opening with reduced motion or data saving enabled and can still be paused', async ({ page }) => {
+  test('video starts on opening with reduced motion or data saving enabled', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } });
@@ -55,11 +50,10 @@ export function addHeroChecks(test, expect, base = '') {
     await page.goto(`${base}/`);
     const video = page.locator('.dc-hero-video');
     await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0);
-    await page.getByRole('button', { name: 'Pause background video' }).click();
-    await expect.poll(() => video.evaluate(v => v.paused)).toBe(true);
+    await expect(page.locator('.dc-video-toggle')).toHaveCount(0);
     await page.locator('#services').scrollIntoViewIfNeeded();
+    await expect.poll(() => video.evaluate(v => v.paused)).toBe(true);
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-    await expect(page.getByRole('button', { name: 'Play background video' })).toBeVisible();
-    expect(await video.evaluate(v => v.paused)).toBe(true);
+    await expect.poll(() => video.evaluate(v => v.paused)).toBe(false);
   });
 }
