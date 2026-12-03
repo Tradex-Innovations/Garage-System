@@ -7,14 +7,18 @@ test('Pages export has correct routes, images, metadata and official MOT link', 
   await page.goto(`${base}/`);
   await expect(page.locator('h1')).toContainText('Your car.');
   await expect(page.getByRole('link', { name: 'Check on GOV.UK' })).toHaveAttribute('href', 'https://www.gov.uk/check-mot-history');
+  // Let link prefetches finish before full-page navigation; WebKit otherwise
+  // reports the intentionally cancelled fetches as page errors.
+  await page.waitForLoadState('networkidle');
   for (const slug of ['mot', 'full-service', 'major-service', 'mot-service-package', 'diagnostic-check', 'clutch-replacement', 'general-repairs']) {
     const response = await page.goto(`${base}/services/${slug}/`); expect(response.status()).toBe(200);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://tradex-innovations.github.io${base}/services/${slug}/`);
     await expect(page.locator('h1')).toBeVisible();
     const broken = await page.locator('img').evaluateAll(images => images.filter(i => i.complete && !i.naturalWidth).map(i => i.src)); expect(broken).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.waitForLoadState('networkidle');
   }
-  for (const route of ['book', 'quote', 'contact', 'privacy']) { const r = await page.goto(`${base}/${route}/`); expect(r.status()).toBe(200); }
+  for (const route of ['book', 'quote', 'contact', 'privacy']) { const r = await page.goto(`${base}/${route}/`, { waitUntil: 'networkidle' }); expect(r.status()).toBe(200); }
   await expect(page.locator('main')).toContainText('hosted by GitHub Pages');
   expect(api).toEqual([]); expect(errors).toEqual([]);
   await page.goto(`${base}/website/`); await expect(page).toHaveURL(new RegExp(`${base}/$`));

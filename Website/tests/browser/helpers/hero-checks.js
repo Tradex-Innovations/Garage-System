@@ -33,18 +33,33 @@ export function addHeroChecks(test, expect, base = '') {
     expect(errors).toEqual([]);
   });
 
-  test('reduced motion shows the poster without downloading the video until requested', async ({ page }) => {
+  test('muted autoplay is in the initial HTML and starts without waiting for JavaScript', async ({ browser, baseURL, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport, userAgent, isMobile, hasTouch, deviceScaleFactor });
+    try {
+      const page = await context.newPage();
+      await page.goto(`${baseURL}${base}/`);
+      const video = page.locator('.dc-hero-video');
+      await expect(video).toHaveAttribute('autoplay', '');
+      await expect(video).toHaveAttribute('muted', '');
+      await expect(video).toHaveAttribute('playsinline', '');
+      await expect(video).toHaveAttribute('src', `${base}/website/hero.mp4`);
+      await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0);
+    } finally { await context.close(); }
+  });
+
+  test('video starts on opening with reduced motion or data saving enabled and can still be paused', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    const downloads = []; page.on('request', request => { if (request.url().includes('hero.mp4')) downloads.push(request.url()); });
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'connection', { configurable: true, value: { saveData: true } });
+    });
     await page.goto(`${base}/`);
-    await expect(page.getByRole('button', { name: 'Play background video' })).toBeVisible();
     const video = page.locator('.dc-hero-video');
-    await expect(video).not.toHaveAttribute('src');
-    await expect(page.locator('.dc-hero-poster')).toBeVisible();
-    expect(downloads).toEqual([]);
-    await page.getByRole('button', { name: 'Play background video' }).click();
     await expect.poll(() => video.evaluate(v => v.currentTime)).toBeGreaterThan(0);
     await page.getByRole('button', { name: 'Pause background video' }).click();
     await expect.poll(() => video.evaluate(v => v.paused)).toBe(true);
+    await page.locator('#services').scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect(page.getByRole('button', { name: 'Play background video' })).toBeVisible();
+    expect(await video.evaluate(v => v.paused)).toBe(true);
   });
 }
