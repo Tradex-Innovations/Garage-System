@@ -9,7 +9,7 @@ const now = new Date('2026-12-02T10:00:00Z');
 const env = { NODE_ENV: 'production', ENQUIRY_FORM_SECRET: 'a-test-secret-with-more-than-thirty-two-characters' };
 const valid = () => {
   const form = new FormData();
-  for (const [key, value] of Object.entries({ service: 'servicing', name: 'Fictional Test Customer', email: 'test@example.com', phone: '07700 900123', registration: 'AB12 CDE', vehicle: 'Ford Focus', details: 'A service enquiry', privacy: 'true', date: '', time: '' })) form.set(key, value);
+  for (const [key, value] of Object.entries({ service: 'full-service', name: 'Fictional Test Customer', email: 'test@example.com', phone: '07700 900123', registration: 'AB12 CDE', vehicle: 'Ford Focus', details: 'A service enquiry', privacy: 'true', date: '', time: '' })) form.set(key, value);
   return form;
 };
 
@@ -99,4 +99,21 @@ test('request throttles expire and reject bursts', () => {
   rateLimit(r, 'unit-test', 1, 1000, 0);
   assert.throws(() => rateLimit(r, 'unit-test', 1, 1000, 1), e => e.status === 429);
   rateLimit(r, 'unit-test', 1, 1000, 1001);
+});
+
+
+test('only the seven current services can be requested', () => {
+  for (const slug of ['mot', 'full-service', 'major-service', 'mot-service-package', 'diagnostic-check', 'clutch-replacement', 'general-repairs']) {
+    const f = valid(); f.set('service', slug); assert.equal(validateEnquiry(f, now).slug, slug);
+  }
+  for (const slug of ['wrapping', 'branding', 'servicing', 'repairs']) {
+    const f = valid(); f.set('service', slug); assert.throws(() => validateEnquiry(f, now));
+  }
+});
+
+test('diagnostic and repair enquiries require symptoms, routine bookings do not', () => {
+  for (const slug of ['diagnostic-check', 'clutch-replacement', 'general-repairs']) {
+    const f = valid(); f.set('service', slug); f.set('details', ''); assert.throws(() => validateEnquiry(f, now));
+  }
+  const f = valid(); f.set('details', ''); assert.equal(validateEnquiry(f, now).details, '');
 });

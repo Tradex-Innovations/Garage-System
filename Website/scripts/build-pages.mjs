@@ -1,5 +1,6 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { services } from '../lib/services.js';
 import { spawnSync } from 'node:child_process';
 
 const root = process.cwd(), build = path.join(root, '.pages-build');
@@ -20,8 +21,15 @@ await cp(path.join(build, 'out'), path.join(root, 'out'), { recursive: true });
 await writeFile(path.join(root, 'out', '.nojekyll'), '');
 function redirect(target) { return `<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}"><link rel="canonical" href="${origin}${target}"><title>DC Motors</title></head><body><a href="${target}">Open DC Motors website</a></body></html>`; }
 await writeFile(path.join(root, 'out', 'website', 'index.html'), redirect(`${base}/`));
-for (const slug of ['mot', 'servicing', 'repairs', 'wrapping', 'branding']) {
+for (const { slug } of services) {
   const folder = path.join(root, 'out', 'website', 'services', slug); await mkdir(folder, { recursive: true });
   await writeFile(path.join(folder, 'index.html'), redirect(`${base}/services/${slug}/`));
+}
+// Keep old inbound URLs useful without advertising withdrawn services.
+for (const [slug, target] of Object.entries({ servicing: 'services/full-service/', repairs: 'services/general-repairs/', wrapping: '#services', branding: '#services' })) {
+  for (const prefix of ['services', 'website/services']) {
+    const folder = path.join(root, 'out', prefix, slug); await mkdir(folder, { recursive: true });
+    await writeFile(path.join(folder, 'index.html'), redirect(`${base}/${target}`));
+  }
 }
 console.log(`GitHub Pages export ready: ${origin}${base}/`);

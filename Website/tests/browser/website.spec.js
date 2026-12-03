@@ -1,3 +1,4 @@
+import { addHeroChecks } from './helpers/hero-checks.js';
 import { test, expect } from '@playwright/test';
 import { createServer } from 'node:http';
 
@@ -6,8 +7,8 @@ test('homepage and all customer routes work without the admin demonstration', as
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Your car.');
   await expect(page.getByRole('link', { name: /Workshop demo/ })).toHaveCount(0);
-  await expect(page.locator('.dc-services > a')).toHaveCount(5);
-  for (const slug of ['mot', 'servicing', 'repairs', 'wrapping', 'branding']) {
+  await expect(page.locator('.dc-services > a')).toHaveCount(7);
+  for (const slug of ['mot', 'full-service', 'major-service', 'mot-service-package', 'diagnostic-check', 'clutch-replacement', 'general-repairs']) {
     await page.goto(`/services/${slug}/`);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`/services/${slug}/$`));
@@ -110,7 +111,7 @@ test('preferred visit and a real photo are included in the email enquiry payload
   await page.locator('.dc-visit-grid button:not(:disabled)').first().click();
   const time = await page.getByLabel('Preferred time', { exact: true }).locator('option').nth(1).getAttribute('value') || await page.getByLabel('Preferred time', { exact: true }).locator('option').nth(1).textContent();
   await page.getByLabel('Preferred time', { exact: true }).selectOption(time);
-  await page.getByLabel('Tell us about your project').fill('A blue colour-change wrap.');
+  await page.getByLabel('Tell us what needs attention').fill('The clutch slips when accelerating.');
   await page.getByLabel('Attach photos', { exact: true }).setInputFiles('public/icon.png');
   await page.getByRole('button', { name: 'Continue', exact: true }).click();
   await page.getByLabel('Your name').fill('Fictional Customer');
@@ -119,7 +120,7 @@ test('preferred visit and a real photo are included in the email enquiry payload
   await page.getByRole('checkbox', { name: /I have read/ }).check();
   await page.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(page.getByRole('heading', { name: 'Enquiry sent.' })).toBeVisible();
-  expect(sent.get('service')).toBe('wrapping'); expect(sent.get('date')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(sent.get('service')).toBe('general-repairs'); expect(sent.get('date')).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   expect(sent.get('time')).toBe(time); expect(sent.get('photos').type).toBe('image/png'); expect(sent.get('photos').size).toBeGreaterThan(0);
   } finally { await new Promise(resolve => receiver.close(resolve)); }
 });
@@ -141,3 +142,5 @@ test('mobile navigation, keyboard interaction, images and layouts remain usable'
   const missing = await page.request.get('/not-a-real-page/'); expect(missing.status()).toBe(404);
   const invalid = await page.request.get('/api/mot?registration=invalid'); expect(invalid.status()).toBe(400);
 });
+
+addHeroChecks(test, expect);

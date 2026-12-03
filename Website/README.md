@@ -33,7 +33,7 @@ Open **http://127.0.0.1:3001**. A local `.env.local` has already been created fo
 
 ## Implemented
 
-- Responsive homepage and five service pages, preserving the prototype's DC Motors branding, animations, finish comparison, FAQs and mobile contact buttons.
+- Responsive homepage with the supplied silent, 25-second workshop video, transparent navigation, accessible playback control, reduced-motion/data-saver poster fallback, and seven current service pages. FAQs and mobile contact buttons remain available.
 - Dedicated `/book/`, `/quote/` and `/contact/` enquiry pages, plus enquiry dialogs on service/home pages.
 - Two-step enquiry form with vehicle/contact validation, optional preferred visit date/time, and up to three real email photo attachments (5 MB each, 10 MB total).
 - Server-side SMTP delivery to `ENQUIRY_TO`, trusted `MAIL_FROM`, customer `Reply-To`, HTML/plain-text email, enquiry reference and success only after the SMTP server accepts the company recipient. No customer confirmation emails are sent automatically.

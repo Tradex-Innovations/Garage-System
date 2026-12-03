@@ -32,3 +32,43 @@
 .dc-upload input::file-selector-button{font:inherit;font-size:14px;font-weight:600;padding:10px 14px;background:#e6f3fb;color:#086b96;border:1px solid #c3deed;border-radius:6px;margin-right:10px;cursor:pointer}
 .dc-upload input::file-selector-button:hover{background:#d4ecf8}
 .dc-email-draft>p{font-size:16px;line-height:1.8;color:#526978;margin:18px 0}.dc-email-draft h2{font-size:30px;letter-spacing:-1px}.dc-email-draft .dc-form-actions{flex-wrap:wrap}.dc-draft-details{margin:24px 0;border:1px solid #d8e3ea;border-radius:8px;padding:16px}.dc-draft-details summary{cursor:pointer;font-weight:600}.dc-draft-details pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;margin:16px 0 0;font-size:15px}.dc-email-alternatives{display:flex;gap:20px;flex-wrap:wrap;margin-top:24px}.dc-email-draft>p a{color:#006c9d;text-decoration:underline}
+
+/* Full-bleed workshop film, with navigation layered over the opening frame. */
+.dc-chrome{position:sticky;top:-42px;z-index:30}
+.dc-chrome .dc-header{position:relative}
+.dc-home-chrome{position:fixed;inset:0 0 auto;z-index:30;color:#fff}
+.dc-home-chrome .dc-utility{background:transparent;color:#e3ebed;border-bottom:1px solid #ffffff26;transition:margin .25s}
+.dc-home-chrome .dc-header{position:relative;background:transparent;border-color:#ffffff26;backdrop-filter:none;transition:background .25s,box-shadow .25s}
+.dc-home-chrome .dc-logo img{filter:brightness(0) invert(1);transition:filter .25s}
+.dc-home-chrome .dc-nav-links>a:hover{color:#75d3f7}
+.dc-home-chrome-solid .dc-utility{margin-top:-42px}
+.dc-home-chrome-solid .dc-header{background:#fffffff5;backdrop-filter:blur(18px);color:var(--dc-ink);border-color:#e0e7eb;box-shadow:0 4px 25px #0c202d0d}
+.dc-home-chrome-solid .dc-logo img{filter:none}
+.dc-home-chrome-solid .dc-nav-links>a:hover{color:var(--dc-blue)}
+.dc-video-hero{margin:0;border-radius:0;height:100svh;min-height:760px;max-height:1100px;display:flex;align-items:center}
+.dc-hero-media{position:absolute;inset:0;z-index:-3;background:#132921}
+.dc-hero-poster,.dc-hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% center}
+.dc-hero-video[hidden]{display:none}
+.dc-video-hero .dc-hero-shade{background:linear-gradient(90deg,#071c22d9 0%,#071c2273 46%,#071c2212 80%),linear-gradient(180deg,#06151ac7 0%,transparent 35%,#06151a80 100%)}
+.dc-video-hero .dc-hero-content{padding:190px 0 150px;max-width:1320px;animation:dc-enter .8s ease-out backwards}
+.dc-video-hero h1{font-size:clamp(80px,8.5vw,132px);letter-spacing:-6px;text-shadow:0 2px 30px #00000018}
+.dc-video-hero .dc-hero-content>p{color:#edf3f5;font-size:19px;line-height:1.65;margin-top:27px;max-width:440px}
+.dc-video-hero .dc-hero-actions{margin-top:32px}
+.dc-video-hero .dc-glass{background:#102a3359;border-color:#ffffff70}
+.dc-video-hero .dc-explore{left:max(56px,calc((100% - 1320px)/2));bottom:40px;width:48px;height:48px}
+.dc-video-toggle{position:absolute;right:max(56px,calc((100% - 1320px)/2));bottom:40px;z-index:2;display:flex;align-items:center;gap:9px;min-height:44px;padding:10px 16px;border:1px solid #ffffff66;border-radius:30px;background:#0c202d73;color:#fff;font-size:13px!important;backdrop-filter:blur(8px);transition:background .2s}
+.dc-video-toggle:hover{background:#0c202dcc}
+@media(max-width:1150px){.dc-home-chrome .dc-menu{color:inherit}.dc-home-chrome .dc-nav-links{color:var(--dc-ink)}.dc-home-chrome .dc-nav-links>a:hover{color:var(--dc-blue)}}
+@media(max-width:700px){
+  .dc-chrome{top:-34px}.dc-home-chrome .dc-utility .dc-container{width:calc(100% - 40px)}.dc-home-chrome-solid .dc-utility{margin-top:-34px}
+  .dc-video-hero{height:100svh;min-height:740px;max-height:1000px}
+  .dc-video-hero .dc-hero-content{padding:185px 0 145px;max-width:none}
+  .dc-video-hero h1{font-size:clamp(68px,17vw,92px);letter-spacing:-4px}
+  .dc-video-hero .dc-hero-content>p{font-size:17px;line-height:1.6;margin-top:25px}
+  .dc-video-hero .dc-hero-actions{flex-direction:column;align-items:stretch;max-width:290px;gap:12px;margin-top:28px}
+  .dc-video-hero .dc-hero-actions .dc-btn{min-height:52px;font-size:15px!important}
+  .dc-hero-poster,.dc-hero-video{object-position:65% center}
+  .dc-video-hero .dc-hero-shade{background:linear-gradient(90deg,#071c22b8, #071c2240),linear-gradient(180deg,#06151ac7,transparent 40%,#06151a99)}
+  .dc-video-hero .dc-explore{left:24px;bottom:28px}.dc-video-toggle{right:24px;bottom:28px}
+}
+@media(max-width:380px){.dc-video-hero{min-height:740px}.dc-video-hero .dc-hero-content{padding-top:160px}.dc-video-hero .dc-explore{left:15px}.dc-video-toggle{right:15px}}

@@ -28,7 +28,7 @@ test('real SMTP delivery negotiates TLS and carries reply-to, message and photo 
     await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });
     const env = { SMTP_HOST: '127.0.0.1', SMTP_PORT: String(server.server.address().port), SMTP_USER: 'local-test', SMTP_PASS: 'local-test-only', MAIL_FROM: 'Website <website@example.com>', ENQUIRY_TO: 'workshop@example.com' };
     const send = createEmailSender({ env, transportFactory: options => nodemailer.createTransport({ ...options, tls: { ...options.tls, ca: cert } }) });
-    const message = enquiryMessage({ service: 'Vehicle wrapping', name: 'Fictional Test Customer', email: 'customer@example.com', phone: '07700900123', registration: 'AB12CDE', vehicle: 'Ford Focus', details: 'A blue wrap', date: '', motPrep: false }, 'DC-LOCAL-ONLY', [{ filename: 'vehicle-photo-1.png', content: Buffer.from('local-photo-fixture'), contentType: 'image/png' }]);
+    const message = enquiryMessage({ service: 'General repairs', name: 'Fictional Test Customer', email: 'customer@example.com', phone: '07700900123', registration: 'AB12CDE', vehicle: 'Ford Focus', details: 'A slipping clutch', date: '' }, 'DC-LOCAL-ONLY', [{ filename: 'vehicle-photo-1.png', content: Buffer.from('local-photo-fixture'), contentType: 'image/png' }]);
     await send(message);
     assert.equal(secured, true);
     assert.match(raw, /To: workshop@example.com/); assert.match(raw, /Reply-To: Fictional Test Customer <customer@example.com>/);

@@ -1,12 +1,7 @@
-# Photography
+# Website media
 
-The approved prototype's illustrative Unsplash photography is retained. These images do not claim to show DC Motors premises, completed work or current used-car stock.
+- hero.mp4: supplied by the client as Create-one-continuous-silent-25-second.mp4. Generated workshop film, not documentary footage of the premises. Original video is untouched. The website copy retains H.264, 1280×720 at 24 fps, removes audio, and moves MP4 metadata to the beginning for progressive playback (25.04 seconds, approximately 5.2 MB).
+- hero-poster.jpg: frame extracted from the supplied video, used while loading and when reduced motion or data saving is enabled.
+- workshop.jpg: illustrative Unsplash engine photograph, https://images.unsplash.com/photo-1486262715619-67b85e0b08d3. Does not claim to show DC Motors premises or completed work.
 
-- hero.jpg: https://images.unsplash.com/photo-1503376780353-7e6692767b70
-- workshop.jpg: https://images.unsplash.com/photo-1486262715619-67b85e0b08d3
-- finish.jpg: https://images.unsplash.com/photo-1503736334956-4c8f8e92946d
-- car-sales.jpg: https://images.unsplash.com/photo-1492144534655-ae79c964c9d7
-
-Replace with client-approved photography when available. The finish explorer uses illustrative colour treatments and does not guarantee a vinyl colour match.
-
-The DC Motors logo is the supplied client's existing artwork, converted from WebP to real PNG for compatibility; the favicon crops its circular symbol.
+The DC Motors logo is the supplied client's artwork, converted from WebP to PNG for compatibility; the favicon crops its circular symbol. The logo is rendered white over the film and in its original blue on solid headers.

@@ -1,3 +1,4 @@
+import { addHeroChecks } from './helpers/hero-checks.js';
 import { test, expect } from '@playwright/test';
 
 const base = '/Garage-System';
@@ -6,7 +7,7 @@ test('Pages export has correct routes, images, metadata and official MOT link', 
   await page.goto(`${base}/`);
   await expect(page.locator('h1')).toContainText('Your car.');
   await expect(page.getByRole('link', { name: 'Check on GOV.UK' })).toHaveAttribute('href', 'https://www.gov.uk/check-mot-history');
-  for (const slug of ['mot', 'servicing', 'repairs', 'wrapping', 'branding']) {
+  for (const slug of ['mot', 'full-service', 'major-service', 'mot-service-package', 'diagnostic-check', 'clutch-replacement', 'general-repairs']) {
     const response = await page.goto(`${base}/services/${slug}/`); expect(response.status()).toBe(200);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://tradex-innovations.github.io${base}/services/${slug}/`);
     await expect(page.locator('h1')).toBeVisible();
@@ -44,3 +45,5 @@ test('Pages enquiry prepares a complete email without claiming it was delivered'
   await expect(page.getByRole('link', { name: 'Contact on WhatsApp' })).toHaveAttribute('href', /^https:\/\/wa.me\/447598041341\?text=/);
   expect(api).toEqual([]);
 });
+
+addHeroChecks(test, expect, base);
