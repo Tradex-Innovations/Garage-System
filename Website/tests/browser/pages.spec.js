@@ -2,6 +2,36 @@ import { addHeroChecks } from './helpers/hero-checks.js';
 import { test, expect } from '@playwright/test';
 
 const base = '/Garage-System';
+test('Explore service opens the matching artwork and passes the service to the enquiry', async ({ page }) => {
+  await page.goto(`${base}/#services`);
+  const cards = page.locator('#services .dc-service-card');
+  await expect(cards).toHaveCount(7);
+
+  for (const card of await cards.all()) {
+    const title = await card.getByRole('heading').innerText();
+    await card.focus();
+    await card.getByText('Explore service', { exact: true }).click();
+
+    const preview = page.getByRole('dialog', { name: title, exact: true });
+    await expect(preview).toBeVisible();
+    await expect(preview.locator('img')).toHaveAttribute('src', await card.locator('img').getAttribute('src'));
+    await expect.poll(() => preview.locator('img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
+    await expect(page).toHaveURL(`${base}/#services`);
+
+    await page.keyboard.press('Escape');
+    await expect(preview).toBeHidden();
+    await expect(card).toBeFocused();
+  }
+
+  await cards.filter({ hasText: 'Diagnostic check' }).getByText('Explore service', { exact: true }).click();
+  await page.getByRole('dialog', { name: 'Diagnostic check' }).getByRole('button', { name: 'Request a diagnostic check' }).click();
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  const enquiry = page.getByRole('dialog', { name: 'How can we help?' });
+  await expect(enquiry.getByLabel('How can we help?')).toHaveValue('diagnostic-check');
+  await enquiry.getByRole('button', { name: 'Close enquiry' }).click();
+  await expect(enquiry).toBeHidden();
+});
+
 test('Pages export has correct routes, images, metadata and official MOT link', async ({ page }) => {
   const errors = [], api = []; page.on('pageerror', e => errors.push(e.message)); page.on('request', r => { if (r.url().includes('/api/')) api.push(r.url()); });
   await page.goto(`${base}/`);

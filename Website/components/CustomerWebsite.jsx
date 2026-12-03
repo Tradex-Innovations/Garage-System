@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowLeft, ArrowRight, CalendarCheck, CalendarDays, CarFront, Check, CheckCheck, ChevronDown, ClipboardCheck, Clock3, Cog, Gauge, MapPin, MessageCircle, Phone, ScanLine, Search, Settings2, ShieldCheck, Wrench } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, CalendarCheck, CalendarDays, CarFront, Check, ChevronDown, ClipboardCheck, Clock3, Cog, Gauge, MapPin, MessageCircle, Phone, ScanLine, Search, Settings2, ShieldCheck, Wrench } from 'lucide-react';
 import { services } from '../lib/services';
 import { Header, Footer } from './Chrome';
 import MotSearch from './MotSearch';
 import HeroVideo from './HeroVideo';
 import EnquiryDialog from './EnquiryDialog';
+import WebsiteDialog from './WebsiteDialog';
 import { withBasePath } from '../lib/hosting';
 
 const icons = { ClipboardCheck, Gauge, Wrench, Settings2, CalendarCheck, ScanLine, Cog };
@@ -24,12 +25,47 @@ const faq = [
 function Icon({ name, ...props }) { const Component = icons[name] || CarFront; return <Component aria-hidden="true" {...props} />; }
 function Eyebrow({ children, light = false }) { return <p className={`dc-eyebrow ${light ? 'dc-eyebrow-light' : ''}`}><span />{children}</p>; }
 
+function ServiceArtwork({ service, loading }) {
+  return (
+    <img
+      className="dc-service-illustration"
+      src={withBasePath(`/website/${service.image}`)}
+      alt=""
+      width={1080}
+      height={720}
+      loading={loading}
+      decoding="async"
+    />
+  );
+}
+
+function ServiceDialog({ service, close, request }) {
+  return (
+    <WebsiteDialog className="dc-service-dialog" titleId="service-preview-title" closeLabel="Close service details" close={close}>
+      <ServiceArtwork service={service} />
+      <div className="dc-service-dialog-content">
+        <h2 id="service-preview-title">{service.title}</h2>
+        <p>{service.intro}</p>
+        <ul className="dc-service-dialog-inclusions">
+          {service.includes.map(item => (
+            <li key={item}><Check size={18} aria-hidden="true" />{item}</li>
+          ))}
+        </ul>
+        <button type="button" className="dc-btn dc-primary" onClick={request}>
+          <Icon name={service.icon} size={18} />{service.action}
+        </button>
+      </div>
+    </WebsiteDialog>
+  );
+}
+
 export default function CustomerWebsite({ serviceSlug }) {
   const selected = services.find(s => s.slug === serviceSlug);
   const [modal, setModal] = useState(null);
   const root = useRef(null);
   const home = '/';
   function openRequest(slug = 'full-service') { setModal({ kind: 'request', slug }); }
+  function closeModal() { setModal(null); }
 
   useEffect(() => {
     const nodes = root.current?.querySelectorAll('[data-reveal]') || [];
@@ -48,7 +84,7 @@ export default function CustomerWebsite({ serviceSlug }) {
       {selected ? <>
         <section className="dc-service-hero dc-container">
           <Link href={`${home}#services`} className="dc-back"><ArrowLeft size={16} />All services</Link>
-          <div className="dc-service-hero-grid"><div><Eyebrow>{selected.tag} / CHELTENHAM</Eyebrow><h1>{selected.title}<span>With care, by DC.</span></h1><p>{selected.intro}</p><button className="dc-btn dc-primary" onClick={() => openRequest(selected.slug)}><Icon name={selected.icon} size={18} />{selected.action}</button></div><img src={withBasePath(`/website/${selected.image}`)} alt={`${selected.short} automotive inspiration`} /></div>
+          <div className="dc-service-hero-grid"><div><Eyebrow>{selected.tag} / CHELTENHAM</Eyebrow><h1>{selected.title}<span>With care, by DC.</span></h1><p>{selected.intro}</p><button className="dc-btn dc-primary" onClick={() => openRequest(selected.slug)}><Icon name={selected.icon} size={18} />{selected.action}</button></div><ServiceArtwork service={selected} /></div>
         </section>
         <section className="dc-container dc-service-details" data-reveal><div><Eyebrow>MADE STRAIGHTFORWARD</Eyebrow><h2>A clear next step.<br />A car in good hands.</h2></div><div>{selected.includes.map((item, i) => <div className="dc-inclusion" key={item}><Check size={20} /><h3>{item}</h3><Check size={20} /></div>)}</div></section>
       </> : <>
@@ -62,15 +98,78 @@ export default function CustomerWebsite({ serviceSlug }) {
       </>}
 
       <section id="services" className="dc-section dc-container">
-        <div className="dc-section-heading" data-reveal><div><Eyebrow>ONE WORKSHOP. EVERY DETAIL.</Eyebrow><h2>{selected ? 'More ways to care for your car.' : <>Whatever your car needs.<br /><span>We’re here for it.</span></>}</h2></div></div>
-        <div className="dc-services">{services.filter(s => s.slug !== selected?.slug).map((s, i) => <Link href={`${home}services/${s.slug}/`} className={`dc-service-card ${i === 3 ? 'dc-featured-service' : ''}`} key={s.slug} data-reveal style={{ '--delay': `${i % 3 * 70}ms` }}><div className="dc-card-top"><span className="dc-service-icon"><Icon name={s.icon} size={27} /></span></div><span className="dc-card-tag">{s.tag}</span><h3>{s.title}</h3><div className="dc-card-bottom"><span>Explore service</span><span className="dc-card-arrow"><Search size={19} /></span></div></Link>)}</div>
+        <div className="dc-section-heading" data-reveal><div><h2>{selected ? 'More ways to care for your car.' : <>Whatever your car needs.<br /><span>We’re here for it.</span></>}</h2></div></div>
+        <div className="dc-services">
+          {services.filter(service => service.slug !== selected?.slug).map((service, index) => (
+            <Link
+              href={`${home}services/${service.slug}/`}
+              className={`dc-service-card ${index === 3 ? 'dc-featured-service' : ''}`}
+              key={service.slug}
+              aria-haspopup="dialog"
+              prefetch={false}
+              onNavigate={event => {
+                event.preventDefault();
+                setModal({ kind: 'service', service });
+              }}
+              data-reveal
+              style={{ '--delay': `${index % 3 * 70}ms` }}
+            >
+              <ServiceArtwork service={service} loading="lazy" />
+              <div className="dc-service-card-content">
+                <span className="dc-card-tag">{service.tag}</span>
+                <h3>{service.title}</h3>
+                <div className="dc-card-bottom">
+                  <span>Explore service</span>
+                  <span className="dc-card-arrow"><Search size={19} /></span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
 
       <MotSearch onBook={registration => setModal({ kind: 'request', slug: 'mot', reg: registration })} />
 
-      <section className="dc-section dc-container dc-process" data-reveal><div><Eyebrow>LESS HASSLE. MORE OPEN ROAD.</Eyebrow><h2>Great car care.<br /><span>Three simple steps.</span></h2><button className="dc-text-link" onClick={() => openRequest()}><CalendarDays size={18} />Start your request<ArrowRight size={18} /></button></div><div className="dc-steps">{[['01', 'Tell us what you need', 'Choose a service, share your vehicle details and tell us your preferred visit date.', CarFront], ['02', 'We agree the details', 'Our team reviews your enquiry and confirms the work and appointment.', MessageCircle], ['03', 'Leave it in our hands', 'Bring your vehicle in and we’ll take care of the agreed work.', CheckCheck]].map(([n, title, text, StepIcon]) => <div className="dc-step" key={n}><span className="dc-step-number">{n}</span><div><h3>{title}</h3><p>{text}</p></div><StepIcon size={23} /></div>)}</div></section>
+      <section id="how-it-works" className="dc-section dc-process" aria-labelledby="process-title" data-reveal>
+        <div className="dc-process-hero">
+          <div className="dc-container dc-process-copy">
+            <div>
+              <h2 id="process-title">Great car care.<br /><span>Three simple steps.</span></h2>
+              <button className="dc-text-link" type="button" onClick={() => openRequest()}>
+                <CalendarDays size={18} aria-hidden="true" />Start your request<ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+          <div className="dc-process-landscape">
+            <img
+              className="dc-process-artwork"
+              src={withBasePath('/website/cheltenham-fiesta-drone.webp')}
+              alt="A blue Ford Fiesta on a winding hillside road overlooking Cheltenham"
+              width={1536}
+              height={1024}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </div>
+        <ol className="dc-container dc-steps" role="list">
+          {[
+            ['01', 'Tell us what you need', 'Choose a service, share your vehicle details and tell us your preferred visit date.'],
+            ['02', 'We agree the details', 'Our team reviews your enquiry and confirms the work and appointment.'],
+            ['03', 'Leave it in our hands', 'Bring your vehicle in and we’ll take care of the agreed work.'],
+          ].map(([number, title, description]) => (
+            <li className="dc-step" key={number}>
+              <span className="dc-step-number" aria-hidden="true">{number}</span>
+              <div>
+                <h3>{title}</h3>
+                <p>{description}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </section>
 
-      <section id="about" className="dc-container dc-about" data-reveal><div className="dc-about-photo"><img src={withBasePath('/website/workshop.jpg')} alt="Close-up of mechanical engine components" loading="lazy" /><span><Wrench size={19} />IT’S THE DETAILS THAT DRIVE US.</span></div><div className="dc-about-copy"><Eyebrow>MEET YOUR LOCAL WORKSHOP</Eyebrow><h2>Proper care.<br />Personal service.</h2><p>At DC Motors, we believe good car care starts with an honest conversation. From your MOT and regular servicing to diagnosing a fault, we take pride in doing the work properly.</p><div className="dc-values"><div><Check />Clear advice, before the work begins</div><div><Check />MOT testing, servicing and repairs together</div><div><Check />Right here in Cheltenham</div></div><a href={maps} target="_blank" rel="noreferrer" className="dc-text-link"><MessageCircle size={18} />Find us & read customer reviews</a></div></section>
+      <section id="about" className="dc-container dc-about" data-reveal><div className="dc-about-photo"><img src={withBasePath('/website/workshop.jpg')} alt="Close-up of mechanical engine components" loading="lazy" /><span><Wrench size={19} />IT’S THE DETAILS THAT DRIVE US.</span></div><div className="dc-about-copy"><h2>Proper care.<br />Personal service.</h2><p>At DC Motors, we believe good car care starts with an honest conversation. From your MOT and regular servicing to diagnosing a fault, we take pride in doing the work properly.</p><div className="dc-values"><div><Check />Clear advice, before the work begins</div><div><Check />MOT testing, servicing and repairs together</div><div><Check />Right here in Cheltenham</div></div><a href={maps} target="_blank" rel="noreferrer" className="dc-text-link"><MessageCircle size={18} />Find us & read customer reviews</a></div></section>
 
       <section className="dc-container dc-section dc-faq" data-reveal><div><Eyebrow>A FEW HELPFUL ANSWERS</Eyebrow><h2>Before you<br /><span>hand over the keys.</span></h2><p>Something else on your mind?</p><a href={whatsapp} target="_blank" rel="noreferrer" className="dc-text-link"><MessageCircle size={18} />Chat with us on WhatsApp</a></div><div className="dc-questions">{faq.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={18} /></summary><p>{answer}</p></details>)}</div></section>
 
@@ -78,6 +177,9 @@ export default function CustomerWebsite({ serviceSlug }) {
     </main>
 
     <Footer />
-    {modal && <EnquiryDialog modal={modal} close={() => setModal(null)} />}
+    {modal?.kind === 'service' && (
+      <ServiceDialog service={modal.service} close={closeModal} request={() => openRequest(modal.service.slug)} />
+    )}
+    {modal?.kind === 'request' && <EnquiryDialog modal={modal} close={closeModal} />}
   </div>;
 }
