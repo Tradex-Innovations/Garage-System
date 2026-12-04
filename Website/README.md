@@ -6,7 +6,7 @@ The customer website, built from the approved prototype. The admin demonstration
 
 The repository's `.github/workflows/deploy-pages.yml` publishes the customer website at **https://tradex-innovations.github.io/Garage-System/** and preserves the workshop demo at **https://tradex-innovations.github.io/Garage-System/admin/**. Pushes to `main` that change the website, prototype or workflow trigger a new deployment. The old `/website/` and service URLs redirect to the customer website's new URLs.
 
-GitHub Pages cannot execute the DVSA and SMTP server routes. In the Pages build, MOT checks open the official GOV.UK service. Enquiries prepare a full message addressed to `info@dcmotorsltd.co.uk`; customers must finish sending it in their email app, where they can attach photos. The page also offers a WhatsApp handoff and copying the enquiry details. It never claims an email has been delivered by the website. The Pages privacy notice describes this behaviour.
+GitHub Pages cannot execute the DVSA and SMTP server routes. In the Pages build, MOT checccfdfcdcks open the official GOV.UK service. Enquiries prepare a full message addressed to `info@dcmotorsltd.co.uk`; customers must finish sending it in their email app, where they can attach photos. The page also offers a WhatsApp handoff and copying the enquiry details. It never claims an email has been delivered by the website. The Pages privacy notice describes this behaviour.
 
 ```sh
 npm ci
