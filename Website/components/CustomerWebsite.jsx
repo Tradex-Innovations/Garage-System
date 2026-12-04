@@ -282,6 +282,17 @@ export default function CustomerWebsite({ serviceSlug }) {
             <div><Check />MOT testing, servicing and repairs together</div>
             <div><Check />Right here in Cheltenham</div>
           </div>
+          <figure className="dc-about-map">
+            <iframe
+              title="Google Map of DC Motors in Cheltenham"
+              src={site.mapEmbed}
+              width={600}
+              height={220}
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+            />
+            <figcaption>{site.address}</figcaption>
+          </figure>
           <a href={site.maps} target="_blank" rel="noreferrer" className="dc-text-link">
             <MessageCircle size={18} />Find us &amp; read customer reviews
           </a>
