@@ -2,15 +2,16 @@ import { addHeroChecks } from './helpers/hero-checks.js';
 import { test, expect } from '@playwright/test';
 
 const base = '/Garage-System';
-test('Explore service opens the matching artwork and passes the service to the enquiry', async ({ page }) => {
+test('The service title opens the matching artwork and passes the service to the enquiry', async ({ page }) => {
   await page.goto(`${base}/#services`);
   const cards = page.locator('#services .dc-service-card');
   await expect(cards).toHaveCount(7);
 
   for (const card of await cards.all()) {
     const title = await card.getByRole('heading').innerText();
-    await card.focus();
-    await card.getByText('Explore service', { exact: true }).click();
+    const titleLink = card.getByRole('link', { name: title, exact: true });
+    await titleLink.focus();
+    await titleLink.click();
 
     const preview = page.getByRole('dialog', { name: title, exact: true });
     await expect(preview).toBeVisible();
@@ -20,10 +21,10 @@ test('Explore service opens the matching artwork and passes the service to the e
 
     await page.keyboard.press('Escape');
     await expect(preview).toBeHidden();
-    await expect(card).toBeFocused();
+    await expect(titleLink).toBeFocused();
   }
 
-  await cards.filter({ hasText: 'Diagnostic check' }).getByText('Explore service', { exact: true }).click();
+  await page.getByRole('link', { name: 'Diagnostic check', exact: true }).click();
   await page.getByRole('dialog', { name: 'Diagnostic check' }).getByRole('button', { name: 'Request a diagnostic check' }).click();
   await expect(page.locator('dialog[open]')).toHaveCount(1);
   const enquiry = page.getByRole('dialog', { name: 'How can we help?' });

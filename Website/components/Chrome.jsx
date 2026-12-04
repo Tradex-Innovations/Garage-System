@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { CalendarDays, ChevronDown, Clock3, Mail, MapPin, Menu, MessageCircle, Phone, Receipt, X } from 'lucide-react';
+import { CalendarDays, ChevronDown, Clock3, MapPin, Menu, MessageCircle, Phone, Receipt, X } from 'lucide-react';
 import { site } from '../lib/site';
 import { withBasePath } from '../lib/hosting';
 
@@ -33,9 +33,70 @@ export function Header({ overlay = false }) {
   </div>;
 }
 
-export function Footer() {
+export function Footer({ onBook }) {
   return <>
-    <footer className="dc-footer"><div className="dc-container"><div className="dc-footer-top"><Link className="dc-logo" href="/"><img src={withBasePath('/dc-motors-logo.png')} width="190" height="43" alt="DC Motors UK" /></Link><a href={`mailto:${site.email}`}><Mail size={18} />{site.email}</a><a href="https://billing.dcmotorsltd.co.uk/" target="_blank" rel="noreferrer"><Receipt size={18} />View & pay invoice</a><Link href="/privacy/">Privacy & cookies</Link></div><div className="dc-footer-bottom"><span>© {new Date().getFullYear()} DC Motors Ltd.</span><span>{site.address}</span></div></div></footer>
+    <footer id="contact" className="dc-footer">
+      <div className="dc-container">
+        <div className="dc-footer-columns">
+          <section>
+            <h2>Opening hours</h2>
+            <dl className="dc-footer-hours">
+              <div><dt>Mon–Fri</dt><dd>9:30am–6pm</dd></div>
+              <div><dt>Saturday</dt><dd>9:30am–3pm</dd></div>
+              <div><dt>Sunday</dt><dd>Closed</dd></div>
+            </dl>
+            <Link
+              href="/book/"
+              className="dc-btn dc-white dc-footer-book"
+              aria-haspopup={onBook ? 'dialog' : undefined}
+              onNavigate={onBook && (event => {
+                event.preventDefault();
+                onBook();
+              })}
+            >
+              Book a visit
+            </Link>
+          </section>
+
+          <div className="dc-footer-contact">
+            <section>
+              <h2>Email</h2>
+              <a href={`mailto:${site.email}`}>{site.email}</a>
+            </section>
+            <section>
+              <h2>Location</h2>
+              <address>
+                <a href={site.maps} target="_blank" rel="noreferrer" aria-label={`Get directions to ${site.address}`}>
+                  {site.address}
+                </a>
+              </address>
+            </section>
+            <section className="dc-footer-contact-links">
+              <h2>Phone</h2>
+              <a href={`tel:${site.telephone}`}>{site.phone}</a>
+              <a href={`tel:${site.mobileTelephone}`}>{site.mobile}</a>
+            </section>
+            <div className="dc-footer-contact-links">
+              <a href={site.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
+              <a href="https://billing.dcmotorsltd.co.uk/" target="_blank" rel="noreferrer">View &amp; pay invoice</a>
+              <Link href="/privacy/">Privacy &amp; cookies</Link>
+            </div>
+            <small className="dc-footer-copyright">© {new Date().getFullYear()} {site.name}</small>
+          </div>
+        </div>
+
+        <Link href="/" className="dc-footer-logo" aria-label="DC Motors home">
+          <img
+            src={withBasePath('/dc-motors-logo.png')}
+            width={1329}
+            height={297}
+            alt="DC Motors UK"
+            loading="lazy"
+            decoding="async"
+          />
+        </Link>
+      </div>
+    </footer>
     <div className="dc-mobile-actions"><a href={`tel:${site.telephone}`}><Phone size={19} />Call</a><a href={site.whatsapp} target="_blank" rel="noreferrer"><MessageCircle size={19} />WhatsApp</a><Link href="/book/" className="dc-mobile-book"><CalendarDays size={19} />Book a visit</Link></div>
   </>;
 }

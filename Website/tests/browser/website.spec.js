@@ -7,7 +7,7 @@ test('homepage and all customer routes work without the admin demonstration', as
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Your car.');
   await expect(page.getByRole('link', { name: /Workshop demo/ })).toHaveCount(0);
-  await expect(page.locator('.dc-services > a')).toHaveCount(7);
+  await expect(page.locator('.dc-services > article')).toHaveCount(7);
   for (const slug of ['mot', 'full-service', 'major-service', 'mot-service-package', 'diagnostic-check', 'clutch-replacement', 'general-repairs']) {
     await page.goto(`/services/${slug}/`);
     await expect(page.locator('h1')).toBeVisible();
@@ -129,7 +129,7 @@ test('mobile navigation, keyboard interaction, images and layouts remain usable'
   await page.goto('/');
   if (testInfo.project.name === 'mobile') {
     const menu = page.getByRole('button', { name: 'Open menu' }); await menu.click();
-    await page.getByRole('navigation').getByRole('link', { name: 'Contact', exact: true }).click();
+    await page.getByRole('navigation', { name: 'Main navigation' }).getByRole('link', { name: 'Contact', exact: true }).click();
     await expect(page).toHaveURL(/\/contact\/?$/);
     await page.goto('/');
   }
