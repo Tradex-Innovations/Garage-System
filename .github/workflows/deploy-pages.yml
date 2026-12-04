@@ -2,7 +2,7 @@ name: Deploy DC Motors website to GitHub Pages
 
 on:
   push:
-    branches: [ui]
+    branches: [main]
     paths:
       - 'Website/**'
       - 'Prototype/app/**'
