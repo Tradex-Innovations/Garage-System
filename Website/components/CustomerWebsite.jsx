@@ -44,6 +44,34 @@ const faq = [
 function Icon({ name, ...props }) { const Component = icons[name] || CarFront; return <Component aria-hidden="true" {...props} />; }
 function Eyebrow({ children }) { return <p className="dc-eyebrow"><span />{children}</p>; }
 
+function PartsSuppliers() {
+  return (
+    <section className="dc-container dc-parts-suppliers" aria-labelledby="parts-suppliers-title" data-reveal>
+      <h2 id="parts-suppliers-title">Parts suppliers</h2>
+      <p>We source parts for servicing and repairs through a range of UK suppliers.</p>
+      <div className="dc-supplier-window" role="group" aria-label="Supplier logos" tabIndex={0}>
+        <div className="dc-supplier-track">
+          {[false, true].map(duplicate => (
+            <ul key={String(duplicate)} className="dc-supplier-logos" role="list" aria-hidden={duplicate || undefined}>
+              {partsSuppliers.map(([name, logo, className]) => (
+                <li key={name}>
+                  <img
+                    className={className}
+                    src={withBasePath(`/website/suppliers/${logo}`)}
+                    alt={duplicate ? '' : name}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function ServiceArtwork({ service, loading }) {
   return (
     <img
@@ -124,9 +152,11 @@ export default function CustomerWebsite({ serviceSlug }) {
               className={`dc-service-card${!selected && service.slug === featuredServiceSlug ? ' dc-featured-service' : ''}`}
               key={service.slug}
               data-reveal
-              style={{ '--delay': `${index % 3 * 70}ms` }}
+              style={{ '--delay': `${selected ? (index % 3) * 75 : index === 0 ? 0 : 130 + ((index - 1) % 3) * 75}ms` }}
             >
-              <ServiceArtwork service={service} loading="lazy" />
+              <div className="dc-service-card-artwork">
+                <ServiceArtwork service={service} loading="lazy" />
+              </div>
               <div className="dc-service-card-content">
                 <h3>
                   <Link
@@ -159,17 +189,17 @@ export default function CustomerWebsite({ serviceSlug }) {
 
       <MotSearch onBook={registration => setModal({ kind: 'request', slug: 'mot', reg: registration })} />
 
-      <section id="how-it-works" className="dc-section dc-process" aria-labelledby="process-title" data-reveal>
+      <section id="how-it-works" className="dc-section dc-process" aria-labelledby="process-title">
         <div className="dc-process-hero">
           <div className="dc-container dc-process-copy">
-            <div>
+            <div data-reveal>
               <h2 id="process-title">Great car care.<br /><span>Three simple steps.</span></h2>
               <button className="dc-text-link" type="button" onClick={() => openRequest()}>
                 <CalendarDays size={18} aria-hidden="true" />Start your request<ArrowRight size={18} aria-hidden="true" />
               </button>
             </div>
           </div>
-          <div className="dc-process-landscape">
+          <div className="dc-process-landscape" data-reveal style={{ '--delay': '100ms' }}>
             <img
               className="dc-process-artwork"
               src={withBasePath('/website/cheltenham-fiesta-drone.webp')}
@@ -181,13 +211,13 @@ export default function CustomerWebsite({ serviceSlug }) {
             />
           </div>
         </div>
-        <ol className="dc-container dc-steps" role="list">
+        <ol className="dc-container dc-steps" role="list" data-reveal>
           {[
             ['01', 'Tell us what you need', 'Choose a service, share your vehicle details and tell us your preferred visit date.'],
             ['02', 'We agree the details', 'Our team reviews your enquiry and confirms the work and appointment.'],
             ['03', 'Leave it in our hands', 'Bring your vehicle in and we’ll take care of the agreed work.'],
-          ].map(([number, title, description]) => (
-            <li className="dc-step" key={number}>
+          ].map(([number, title, description], index) => (
+            <li className="dc-step" key={number} data-reveal style={{ '--delay': `${index * 110}ms` }}>
               <span className="dc-step-number" aria-hidden="true">{number}</span>
               <div>
                 <h3>{title}</h3>
@@ -198,10 +228,11 @@ export default function CustomerWebsite({ serviceSlug }) {
         </ol>
       </section>
 
-      <section id="about" className="dc-container dc-about" data-reveal>
+      <section id="about" className="dc-container dc-about">
         <div className="dc-about-gallery" role="group" aria-label="Photos of the DC Motors workshop">
           <img
             className="dc-about-gallery-lead"
+            data-reveal
             src={withBasePath('/website/workshop-exterior.jpg')}
             alt="Aerial view of DC Motors at Unit 02, Neptune Business Park"
             width={1536}
@@ -211,6 +242,8 @@ export default function CustomerWebsite({ serviceSlug }) {
           />
           <img
             src={withBasePath('/website/workshop-entrance.webp')}
+            data-reveal
+            style={{ '--delay': '100ms' }}
             alt="The signed entrance to DC Motors"
             width={382}
             height={510}
@@ -219,6 +252,8 @@ export default function CustomerWebsite({ serviceSlug }) {
           />
           <img
             src={withBasePath('/website/workshop-interior.jpg')}
+            data-reveal
+            style={{ '--delay': '190ms' }}
             alt="Cars and lifts inside the DC Motors workshop"
             width={600}
             height={450}
@@ -226,7 +261,7 @@ export default function CustomerWebsite({ serviceSlug }) {
             decoding="async"
           />
         </div>
-        <div className="dc-about-copy">
+        <div className="dc-about-copy" data-reveal style={{ '--delay': '130ms' }}>
           <h2>Proper care.<br />Personal service.</h2>
           <p>At DC Motors, we believe good car care starts with an honest conversation. From your MOT and regular servicing to diagnosing a fault, we take pride in doing the work properly.</p>
           <div className="dc-values">
@@ -240,25 +275,25 @@ export default function CustomerWebsite({ serviceSlug }) {
         </div>
       </section>
 
-      <section className="dc-container dc-parts-suppliers" aria-labelledby="parts-suppliers-title" data-reveal>
-        <h2 id="parts-suppliers-title">Parts suppliers</h2>
-        <p>We source parts for servicing and repairs through a range of UK suppliers.</p>
-        <ul className="dc-supplier-logos" role="list">
-          {partsSuppliers.map(([name, logo, className]) => (
-            <li key={name}>
-              <img
-                className={className}
-                src={withBasePath(`/website/suppliers/${logo}`)}
-                alt={name}
-                loading="lazy"
-                decoding="async"
-              />
-            </li>
-          ))}
-        </ul>
-      </section>
+      <PartsSuppliers />
 
-      <section className="dc-container dc-section dc-faq" data-reveal><div><Eyebrow>A FEW HELPFUL ANSWERS</Eyebrow><h2>Before you<br /><span>hand over the keys.</span></h2><p>Something else on your mind?</p><a href={site.whatsapp} target="_blank" rel="noreferrer" className="dc-text-link"><MessageCircle size={18} />Chat with us on WhatsApp</a></div><div className="dc-questions">{faq.map(([question, answer]) => <details key={question}><summary>{question}<ChevronDown size={18} /></summary><p>{answer}</p></details>)}</div></section>
+      <section className="dc-container dc-section dc-faq" data-reveal>
+        <div>
+          <h2>Before you<br /><span>hand over the keys.</span></h2>
+          <p>Something else on your mind?</p>
+          <a href={site.whatsapp} target="_blank" rel="noreferrer" className="dc-btn dc-faq-whatsapp">
+            <MessageCircle size={18} aria-hidden="true" />Chat with us on WhatsApp
+          </a>
+        </div>
+        <div className="dc-questions">
+          {faq.map(([question, answer]) => (
+            <details key={question}>
+              <summary>{question}<ChevronDown size={18} /></summary>
+              <p>{answer}</p>
+            </details>
+          ))}
+        </div>
+      </section>
     </main>
 
     <Footer onBook={() => openRequest()} />

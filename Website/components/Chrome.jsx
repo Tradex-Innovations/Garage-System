@@ -36,6 +36,16 @@ export function Header({ overlay = false }) {
 export function Footer({ onBook }) {
   return <>
     <footer id="contact" className="dc-footer">
+      <div className="dc-footer-art">
+        <img
+          src={withBasePath('/website/footer/technician-suv-illustration.png')}
+          width="1712"
+          height="659"
+          alt="Technician working under the open bonnet of a coral-orange SUV"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
       <div className="dc-container">
         <div className="dc-footer-columns">
           <section>
