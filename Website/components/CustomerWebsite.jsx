@@ -149,7 +149,6 @@ export default function CustomerWebsite({ serviceSlug }) {
       </> : <>
         <section className="dc-hero dc-video-hero" aria-label="DC Motors workshop">
           <HeroVideo />
-          <div className="dc-hero-shade" />
           <div className="dc-hero-content dc-container"><h1>Your car.<br /><span>Our craft.</span></h1><p>MOT, servicing & repairs.<br />Expert car care in Cheltenham.</p><div className="dc-hero-actions"><button className="dc-btn dc-primary" onClick={() => openRequest()}><CalendarDays size={18} />Book a service</button><button className="dc-btn dc-glass" onClick={() => openRequest('general-repairs')}><Wrench size={18} />Get a repair quote</button></div></div>
           <a className="dc-explore" href="#services" aria-label="Explore our services"><ArrowDown size={19} /></a>
         </section>
