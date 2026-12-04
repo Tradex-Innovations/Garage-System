@@ -7,6 +7,7 @@ import { jobsForService, services } from '../lib/services';
 import { site } from '../lib/site';
 import { Header, Footer } from './Chrome';
 import MotSearch from './MotSearch';
+import CustomerReviews from './CustomerReviews';
 import HeroVideo from './HeroVideo';
 import EnquiryDialog from './EnquiryDialog';
 import WebsiteDialog from './WebsiteDialog';
@@ -288,6 +289,8 @@ export default function CustomerWebsite({ serviceSlug }) {
       </section>
 
       <PartsSuppliers />
+
+      <CustomerReviews />
 
       <section className="dc-container dc-section dc-faq" data-reveal>
         <div>
