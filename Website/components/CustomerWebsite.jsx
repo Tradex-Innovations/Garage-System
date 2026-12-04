@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowLeft, ArrowRight, CalendarCheck, CalendarDays, CarFront, Check, ChevronDown, ClipboardCheck, Cog, Gauge, MapPin, MessageCircle, ScanLine, Settings2, ShieldCheck, Wrench } from 'lucide-react';
-import { services } from '../lib/services';
+import { jobsForService, services } from '../lib/services';
 import { site } from '../lib/site';
 import { Header, Footer } from './Chrome';
 import MotSearch from './MotSearch';
@@ -87,18 +87,29 @@ function ServiceArtwork({ service, loading }) {
 }
 
 function ServiceDialog({ service, close, request }) {
+  const jobs = jobsForService(service.slug);
   return (
     <WebsiteDialog className="dc-service-dialog" titleId="service-preview-title" closeLabel="Close service details" close={close}>
       <ServiceArtwork service={service} />
       <div className="dc-service-dialog-content">
         <h2 id="service-preview-title">{service.title}</h2>
         <p>{service.intro}</p>
+        {jobs.length > 0 && (
+          <div className="dc-service-jobs">
+            <h3>Choose a job</h3>
+            <ul role="list">
+              {jobs.map(job => <li key={job}>
+                <button type="button" className="dc-btn dc-outline" onClick={() => request(job)}>{job}</button>
+              </li>)}
+            </ul>
+          </div>
+        )}
         <ul className="dc-service-dialog-inclusions">
           {service.includes.map(item => (
             <li key={item}><Check size={18} aria-hidden="true" />{item}</li>
           ))}
         </ul>
-        <button type="button" className="dc-btn dc-primary" onClick={request}>
+        <button type="button" className="dc-btn dc-primary" onClick={() => request()}>
           <Icon name={service.icon} size={18} />{service.action}
         </button>
       </div>
@@ -111,7 +122,7 @@ export default function CustomerWebsite({ serviceSlug }) {
   const [modal, setModal] = useState(null);
   const root = useRef(null);
   const home = '/';
-  function openRequest(slug = 'full-service', details) { setModal({ kind: 'request', slug, details }); }
+  function openRequest(slug = 'full-service', { details, job } = {}) { setModal({ kind: 'request', slug, details, job }); }
   function closeModal() { setModal(null); }
 
   useEffect(() => {
@@ -172,12 +183,13 @@ export default function CustomerWebsite({ serviceSlug }) {
                     {service.title}
                   </Link>
                 </h3>
+                {service.price && <p className="dc-service-card-price">{service.price}</p>}
                 <p>{service.summary}</p>
                 <button
                   type="button"
                   className="dc-btn dc-outline dc-service-card-action"
                   aria-haspopup="dialog"
-                  onClick={() => openRequest(service.slug, service.priceAction && 'Please let me know the price for this service.')}
+                  onClick={() => openRequest(service.slug, { details: service.priceAction && 'Please let me know the price for this service.' })}
                 >
                   {service.priceAction || service.action}
                 </button>
@@ -298,7 +310,7 @@ export default function CustomerWebsite({ serviceSlug }) {
 
     <Footer onBook={() => openRequest()} />
     {modal?.kind === 'service' && (
-      <ServiceDialog service={modal.service} close={closeModal} request={() => openRequest(modal.service.slug)} />
+      <ServiceDialog service={modal.service} close={closeModal} request={job => openRequest(modal.service.slug, { job })} />
     )}
     {modal?.kind === 'request' && <EnquiryDialog modal={modal} close={closeModal} />}
   </div>;

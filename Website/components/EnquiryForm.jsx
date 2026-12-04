@@ -3,16 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { CalendarDays, Check, CheckCheck, ChevronLeft, LoaderCircle, Mail, Phone, Send, ShieldCheck, Upload } from 'lucide-react';
-import { services } from '../lib/services';
+import { jobsForService, services } from '../lib/services';
 import PreferredVisit from './PreferredVisit';
 import { staticHosting, withBasePath } from '../lib/hosting';
 import { emailDraft } from '../lib/email-draft.mjs';
 import EmailDraft from './EmailDraft';
 
-export default function EnquiryForm({ initialService = 'full-service', initialRegistration = '', initialDetails = '', readBookingQuery = false }) {
+export default function EnquiryForm({ initialService = 'full-service', initialJob = '', initialRegistration = '', initialDetails = '', readBookingQuery = false }) {
   const [step, setStep] = useState(1);
   const [slug, setSlug] = useState(initialService);
-  const [form, setForm] = useState({ registration: initialRegistration, vehicle: '', details: initialDetails, name: '', email: '', phone: '', privacy: false, website: '' });
+  const [form, setForm] = useState({ job: initialJob, registration: initialRegistration, vehicle: '', details: initialDetails, name: '', email: '', phone: '', privacy: false, website: '' });
   const [visit, setVisit] = useState(false);
   const [preferred, setPreferred] = useState({ date: '', time: '' });
   const [photos, setPhotos] = useState([]);
@@ -23,6 +23,7 @@ export default function EnquiryForm({ initialService = 'full-service', initialRe
   const [draft, setDraft] = useState(null);
   const submitting = useRef(false);
   const service = services.find(s => s.slug === slug) || services[1];
+  const jobs = jobsForService(service.slug);
   const quote = Boolean(service.requiresDetails);
   const update = (key, value) => setForm(old => ({ ...old, [key]: value }));
 
@@ -71,11 +72,20 @@ export default function EnquiryForm({ initialService = 'full-service', initialRe
   }
 
   if (draft) return <EmailDraft draft={draft} edit={() => setDraft(null)} />;
-  if (receipt) return <div className="dc-success" role="status"><span className="dc-success-icon"><CheckCheck size={34} /></span><h2>Enquiry sent.</h2><p>Your reference is <strong>{receipt}</strong>.</p><div className="dc-receipt"><Mail size={27} /><div><strong>{service.title}</strong><span>{form.registration.toUpperCase()} · {form.vehicle}</span>{visit && <span>Preferred: {preferred.date} at {preferred.time}</span>}</div></div><p>The team will contact you using the details you provided. Your visit is confirmed only when the workshop agrees a time with you.</p><Link href="/" className="dc-btn dc-primary"><Check />Back to home</Link></div>;
+  if (receipt) return <div className="dc-success" role="status"><span className="dc-success-icon"><CheckCheck size={34} /></span><h2>Enquiry sent.</h2><p>Your reference is <strong>{receipt}</strong>.</p><div className="dc-receipt"><Mail size={27} /><div><strong>{service.title}</strong>{form.job && <span>{form.job}</span>}<span>{form.registration.toUpperCase()} · {form.vehicle}</span>{visit && <span>Preferred: {preferred.date} at {preferred.time}</span>}</div></div><p>The team will contact you using the details you provided. Your visit is confirmed only when the workshop agrees a time with you.</p><Link href="/" className="dc-btn dc-primary"><Check />Back to home</Link></div>;
 
   return <><div className="dc-form-steps" aria-label={`Step ${step} of 2`}><span className={step === 1 ? 'dc-current-step' : ''}><b>{step > 1 ? <Check size={13} /> : '1'}</b>Vehicle & enquiry</span><i /><span className={step === 2 ? 'dc-current-step' : ''}><b>2</b>Your details</span></div><form className="dc-form" onSubmit={submit} aria-label="Workshop enquiry" aria-busy={busy}>
     {step === 1 ? <>
-      <label>How can we help?<select name="service" value={slug} onChange={e => setSlug(e.target.value)}>{services.map(s => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label>
+      <label>How can we help?<select name="service" value={slug} onChange={event => {
+        setSlug(event.target.value);
+        update('job', '');
+      }}>{services.map(s => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label>
+      {jobs.length > 0 && <label>Specific job (optional)
+        <select name="job" value={form.job} onChange={event => update('job', event.target.value)}>
+          <option value="">Not sure or another job</option>
+          {jobs.map(job => <option key={job} value={job}>{job}</option>)}
+        </select>
+      </label>}
       <div className="dc-form-grid"><label>Vehicle registration<input name="registration" required pattern="[A-Za-z0-9 ]{2,10}" maxLength={10} autoCapitalize="characters" spellCheck={false} placeholder="AB12 CDE" value={form.registration} onChange={e => update('registration', e.target.value.toUpperCase())} /></label><label>Make & model<input name="vehicle" required maxLength={100} placeholder="e.g. Volkswagen Golf" value={form.vehicle} onChange={e => update('vehicle', e.target.value)} /></label></div>
       <label className="dc-checkbox"><input type="checkbox" checked={visit} onChange={e => setVisit(e.target.checked)} /><span>I have a preferred date and time.</span></label>
       {visit && <PreferredVisit value={preferred} onChange={setPreferred} />}

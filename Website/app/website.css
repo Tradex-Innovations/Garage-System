@@ -130,6 +130,13 @@
   font-size: 16px;
 }
 
+.dc-service-card-content .dc-service-card-price {
+  margin: 0 0 8px;
+  color: #006a9e;
+  font-size: 18px;
+  font-weight: 700;
+}
+
 .dc-service-card-title:hover,
 .dc-service-card-title:focus-visible {
   text-decoration: underline;
@@ -209,9 +216,10 @@
 }
 
 .dc-footer {
+  --dc-footer-blue: #07558d;
   padding: 0 0 30px;
   scroll-margin-top: 105px;
-  background: #07558d;
+  background: var(--dc-footer-blue);
   color: #fff;
 }
 
@@ -219,13 +227,154 @@
   display: flex;
   justify-content: center;
   width: 100%;
-  background: #fff;
+  background: linear-gradient(to bottom, #fff 97.5%, var(--dc-footer-blue) 97.5%);
 }
 
-.dc-footer-art img {
-  display: block;
+.dc-footer-car {
+  position: relative;
   width: min(calc(100% - 32px), 680px);
+  container-type: inline-size;
+}
+
+.dc-footer-car img {
+  display: block;
+  width: 100%;
   height: auto;
+  /* Trace the illustration in its original aspect ratio so the footer shows through. */
+  clip-path: polygon(
+    0.76% 73.29%, 0.88% 68.89%, 1.05% 64.49%, 2.28% 61.00%, 2.39% 51.59%,
+    1.99% 48.41%, 2.22% 45.07%, 2.75% 42.19%, 4.44% 38.69%, 8.94% 27.47%,
+    9.05% 25.80%, 8.64% 24.28%, 8.82% 23.52%, 14.14% 21.40%, 15.77% 18.82%,
+    17.23% 17.30%, 21.20% 16.08%, 28.39% 15.17%, 35.22% 14.87%, 39.72% 15.33%,
+    42.76% 17.00%, 45.33% 18.97%, 47.20% 21.55%, 50.47% 24.58%, 53.80% 29.44%,
+    60.22% 40.52%, 64.60% 27.01%, 68.22% 17.15%, 70.50% 11.68%, 73.31% 6.83%,
+    75.88% 4.25%, 78.04% 2.88%, 79.21% 3.49%, 80.02% 4.55%, 80.37% 5.61%,
+    79.44% 11.08%, 78.39% 12.44%, 77.34% 15.63%, 76.29% 16.84%, 74.47% 23.52%,
+    73.01% 25.95%, 71.20% 29.89%, 68.81% 37.78%, 67.41% 40.21%, 66.76% 38.54%,
+    65.77% 37.48%, 64.43% 38.09%, 62.97% 40.97%, 65.77% 40.36%, 68.17% 42.03%,
+    70.50% 43.10%, 71.50% 43.55%, 75.18% 45.83%, 75.12% 42.79%, 75.76% 39.61%,
+    77.10% 38.39%, 77.51% 35.20%, 78.91% 32.47%, 80.14% 31.26%, 80.32% 29.89%,
+    79.26% 25.95%, 78.39% 26.25%, 77.28% 24.89%, 76.99% 22.61%, 77.45% 18.82%,
+    78.68% 16.39%, 79.85% 15.78%, 80.55% 14.42%, 81.54% 15.02%, 82.65% 16.69%,
+    83.35% 19.12%, 83.64% 21.40%, 85.98% 22.00%, 87.97% 23.52%, 89.60% 27.31%,
+    92.46% 35.36%, 93.93% 41.43%, 94.57% 45.07%, 94.74% 51.14%, 94.45% 52.81%,
+    94.98% 57.06%, 94.92% 62.97%, 94.74% 64.80%, 95.21% 68.44%, 95.21% 70.56%,
+    95.62% 72.84%, 96.14% 81.79%, 96.55% 86.65%, 96.44% 90.29%, 96.67% 97.27%,
+    96.20% 98.94%, 92.70% 98.94%, 91.41% 98.03%, 91.41% 95.90%, 91.94% 93.93%,
+    92.87% 91.81%, 92.70% 89.07%, 92.99% 86.34%, 90.83% 70.56%, 90.48% 72.69%,
+    90.65% 76.63%, 90.25% 84.83%, 90.48% 86.95%, 90.01% 89.98%, 90.13% 95.90%,
+    89.89% 98.03%, 85.28% 98.03%, 83.76% 97.42%, 83.64% 95.90%, 84.05% 93.63%,
+    85.11% 92.41%, 86.21% 90.74%, 86.97% 88.16%, 86.45% 86.19%, 86.80% 83.76%,
+    87.21% 77.69%, 86.57% 70.26%, 86.51% 67.53%, 86.86% 57.66%, 87.32% 48.56%,
+    86.97% 45.22%, 86.16% 42.49%, 85.05% 46.28%, 83.06% 49.92%, 81.78% 51.44%,
+    83.64% 53.57%, 84.70% 55.84%, 85.22% 60.39%, 85.16% 63.88%, 85.57% 69.20%,
+    85.57% 74.81%, 85.22% 75.57%, 84.99% 79.82%, 85.05% 82.25%, 85.46% 83.16%,
+    84.99% 85.74%, 83.76% 87.71%, 81.43% 89.23%, 76.93% 90.74%, 74.47% 91.05%,
+    73.66% 94.39%, 72.49% 96.97%, 71.03% 98.94%, 69.57% 100.00%, 64.19% 100.00%,
+    62.50% 98.63%, 61.21% 96.66%, 60.11% 94.08%, 59.17% 89.53%, 51.40% 88.77%,
+    32.01% 88.77%, 26.29% 89.38%, 25.29% 93.17%, 23.89% 96.36%, 22.55% 98.33%,
+    20.68% 99.70%, 15.30% 100.00%, 13.67% 98.94%, 12.32% 97.12%, 11.10% 94.39%,
+    10.34% 91.05%, 9.81% 87.71%, 8.64% 87.71%, 4.96% 85.74%, 2.10% 83.61%,
+    1.34% 81.18%, 0.88% 77.85%
+  );
+}
+
+.dc-footer-car-effects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.dc-footer-indicator {
+  position: absolute;
+  opacity: 0;
+  filter: drop-shadow(0 0 .3cqw #ffcf42) drop-shadow(0 0 .9cqw #ff8600);
+  animation: dc-footer-blink 2.2s ease-in-out infinite;
+}
+
+.dc-footer-indicator::before {
+  content: '';
+  display: block;
+  height: 100%;
+  background: linear-gradient(#fff9d5, #ffdc55 48%, #ff9800);
+}
+
+.dc-footer-indicator-mirror {
+  left: 51.3%;
+  top: 40.8%;
+  width: 3.2%;
+  height: 2%;
+}
+
+.dc-footer-indicator-mirror::before {
+  clip-path: polygon(0 4%, 60% 15%, 100% 76%, 100% 100%, 61% 60%, 0 47%);
+}
+
+.dc-footer-indicator-rear {
+  left: 2.55%;
+  top: 47.15%;
+  width: 2.9%;
+  height: 2.25%;
+}
+
+.dc-footer-indicator-rear::before {
+  clip-path: polygon(5% 24%, 84% 4%, 100% 34%, 100% 62%, 4% 94%);
+}
+
+@keyframes dc-footer-blink {
+  0%, 64%, 100% { opacity: 0; }
+  16%, 43% { opacity: 1; }
+}
+
+.dc-footer-smoke {
+  position: absolute;
+  left: 68.5%;
+  top: 46.5%;
+}
+
+.dc-footer-smoke i {
+  --dc-smoke-drift: -3cqw;
+  position: absolute;
+  left: -3cqw;
+  bottom: 0;
+  width: 9cqw;
+  height: 6cqw;
+  background:
+    radial-gradient(ellipse at 30% 63%, #8494a4b8 8%, transparent 58%),
+    radial-gradient(ellipse at 50% 43%, #c0cbd8e0 10%, transparent 61%),
+    radial-gradient(ellipse at 70% 57%, #71859b9c 6%, transparent 52%);
+  opacity: 0;
+  animation: dc-footer-smoke-rise 4.8s linear infinite;
+}
+
+.dc-footer-smoke i:nth-child(2) {
+  --dc-smoke-drift: 1.5cqw;
+  left: -.5cqw;
+  animation-delay: -1.2s;
+}
+
+.dc-footer-smoke i:nth-child(3) {
+  --dc-smoke-drift: -1.5cqw;
+  width: 7.5cqw;
+  animation-delay: -2.4s;
+}
+
+.dc-footer-smoke i:nth-child(4) {
+  --dc-smoke-drift: 3cqw;
+  left: -1.5cqw;
+  height: 5cqw;
+  animation-delay: -3.6s;
+}
+
+@keyframes dc-footer-smoke-rise {
+  0% { opacity: 0; transform: translate(0, 1cqw) scale(.55) rotate(-12deg); }
+  20% { opacity: .94; }
+  62% { opacity: .66; }
+  100% { opacity: 0; transform: translate(var(--dc-smoke-drift), -13cqw) scale(1.55) rotate(18deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-footer-car-effects { display: none; }
 }
 
 .dc-footer > .dc-container {
@@ -463,6 +612,29 @@
   padding: 26px 32px 30px;
 }
 
+.dc-service-jobs {
+  margin: 0 0 22px;
+}
+
+.dc-service-jobs h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.dc-service-jobs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dc-service-jobs .dc-btn {
+  min-height: 44px;
+  padding: 9px 14px;
+}
+
 .dc-service-dialog-inclusions {
   display: grid;
   gap: 9px;
@@ -662,4 +834,154 @@
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
   .dc-steps.dc-will-reveal::before { transform: scaleY(0); }
   .dc-steps.dc-in-view::before { transform: scaleY(1); }
+}
+
+.dc-mot {
+  gap: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.dc-mot-feature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  align-items: center;
+  gap: clamp(16px, 3vw, 44px);
+  width: 100%;
+  padding: clamp(20px, 2vw, 30px) clamp(20px, 3vw, 44px);
+  border-radius: 14px;
+  background: #102b3a;
+  color: #fff;
+}
+
+.dc-mot-feature h2 {
+  font-size: clamp(30px, 3vw, 44px);
+}
+
+.dc-mot-feature .dc-mot-copy > p {
+  max-width: 34ch;
+  margin-top: 12px;
+  color: #d0e1eb;
+  font-size: 16px;
+}
+
+.dc-mot-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 400px) max-content;
+  grid-template-rows: 64.65fr 35.35fr;
+  justify-content: center;
+  column-gap: clamp(12px, 1.6vw, 24px);
+}
+
+.dc-mot-car {
+  grid-row: 1 / 3;
+  position: relative;
+}
+
+.dc-mot-car img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.dc-mot-plate {
+  /* Match the centre and width of the plate in mot-bentley.webp. */
+  --mot-flag-width: clamp(15px, 1.6vw, 23px);
+  position: absolute;
+  top: 64.65%;
+  left: 49.9%;
+  width: 43.4%;
+  min-height: 44px;
+  height: 15%;
+  transform: translate(-50%, -50%);
+}
+
+.dc-mot-plate form { height: 100%; }
+
+.dc-mot-plate-flag {
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: var(--mot-flag-width);
+  height: auto;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.dc-mot-plate input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0 3px 0 calc(var(--mot-flag-width) + 9px);
+  white-space: nowrap;
+  border: 1px solid #543b00;
+  border-radius: 5px;
+  background: #ffcd2e;
+  color: #231c0b;
+  text-align: center;
+  font: 700 clamp(16px, 1.65vw, 23px)/1 ui-monospace, monospace;
+}
+
+.dc-mot-plate input::placeholder { color: #55410b; opacity: 1; }
+
+.dc-mot-controls .dc-mot-submit {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: end;
+  background: #006a9e;
+  translate: 0 50%;
+}
+
+.dc-mot-controls .dc-mot-submit:hover { background: #0075ae; }
+
+.dc-mot .dc-mot-feedback,
+.dc-mot .dc-mot-record {
+  padding: clamp(18px, 3vw, 32px);
+  border: 1px solid #dce7ee;
+  border-radius: 14px;
+  background: #f0f5f8;
+}
+
+.dc-mot-taillights {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 12% 6% at 17% 45%, #ffb2a5, #ff443b80 56%, #ff443b00),
+    radial-gradient(ellipse 12% 6% at 83% 45%, #ffb2a5, #ff443b80 56%, #ff443b00);
+  animation: dc-mot-tail-light-glow 460ms ease-out;
+}
+
+@keyframes dc-mot-tail-light-glow {
+  0%, 100% { opacity: 0; }
+  30% { opacity: .75; }
+}
+
+@media (max-width: 840px) {
+  .dc-mot-feature { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .dc-mot-feature { padding-inline: 16px; }
+  .dc-mot-controls {
+    grid-template-columns: minmax(0, 415px);
+    grid-template-rows: auto;
+    row-gap: 12px;
+  }
+  .dc-mot-car { grid-row: auto; }
+  .dc-mot-controls .dc-mot-submit {
+    grid-column: 1;
+    grid-row: auto;
+    translate: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-mot-taillights { animation: none; }
+}
+
+@media (max-width: 380px) {
+  .dc-mot-plate input { letter-spacing: -.055em; }
 }

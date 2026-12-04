@@ -37,14 +37,23 @@ export function Footer({ onBook }) {
   return <>
     <footer id="contact" className="dc-footer">
       <div className="dc-footer-art">
-        <img
-          src={withBasePath('/website/footer/technician-suv-illustration.png')}
-          width="1712"
-          height="659"
-          alt="Technician working under the open bonnet of a coral-orange SUV"
-          loading="lazy"
-          decoding="async"
-        />
+        <div className="dc-footer-car">
+          <img
+            src={withBasePath('/website/footer/technician-suv-illustration.png')}
+            width="1712"
+            height="659"
+            alt="Technician working under the open bonnet of a coral-orange SUV"
+            loading="lazy"
+            decoding="async"
+          />
+          <div className="dc-footer-car-effects" aria-hidden="true">
+            <span className="dc-footer-indicator dc-footer-indicator-mirror" />
+            <span className="dc-footer-indicator dc-footer-indicator-rear" />
+            <span className="dc-footer-smoke">
+              <i /><i /><i /><i />
+            </span>
+          </div>
+        </div>
       </div>
       <div className="dc-container">
         <div className="dc-footer-columns">

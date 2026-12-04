@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual, randomUUID } from 'node:crypto';
-import { services } from './services.js';
+import { jobsForService, services } from './services.js';
 import { preferredTimes, ukToday } from './dates.mjs';
 import { PublicError } from './http.mjs';
 
@@ -38,6 +38,8 @@ export function validateEnquiry(form, now = new Date()) {
   const slug = field(form, 'service', 30, { required: true });
   const service = services.find(s => s.slug === slug);
   if (!service) throw new PublicError('Choose one of the listed services.');
+  const job = field(form, 'job', 70);
+  if (job && !jobsForService(slug).includes(job)) throw new PublicError('Choose a job listed for the selected service.');
   const name = field(form, 'name', 100, { required: true });
   const email = field(form, 'email', 150, { required: true });
   if (!/^[^\s@<>(),;:\\]+@[^\s@<>(),;:\\]+\.[^\s@<>(),;:\\]+$/.test(email)) throw new PublicError('Enter a valid email address.');
@@ -50,7 +52,7 @@ export function validateEnquiry(form, now = new Date()) {
   const date = field(form, 'date', 10), time = field(form, 'time', 5);
   if ((date && !preferredTimes(date, now).includes(time)) || (!date && time)) throw new PublicError('Choose a preferred date and time during workshop hours, within the next six months.');
   if (form.get('privacy') !== 'true') throw new PublicError('Please acknowledge the privacy notice before sending your enquiry.');
-  return { service: service.title, slug, name, email, phone, registration, vehicle, details, date, time };
+  return { service: service.title, slug, job, name, email, phone, registration, vehicle, details, date, time };
 }
 
 export async function validateAttachments(files) {
@@ -74,7 +76,9 @@ export async function validateAttachments(files) {
 const escapeHtml = value => String(value || 'Not supplied').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function enquiryMessage(enquiry, reference, attachments = []) {
   const rows = [
-    ['Reference', reference], ['Service', enquiry.service], ['Name', enquiry.name], ['Email', enquiry.email],
+    ['Reference', reference], ['Service', enquiry.service],
+    ...(enquiry.job ? [['Specific job', enquiry.job]] : []),
+    ['Name', enquiry.name], ['Email', enquiry.email],
     ['Phone', enquiry.phone], ['Registration', enquiry.registration], ['Vehicle', enquiry.vehicle],
     ['Preferred visit', enquiry.date ? `${enquiry.date} at ${enquiry.time} (Europe/London)` : 'No visit requested'],
     ['Message', enquiry.details || 'No additional message'],
