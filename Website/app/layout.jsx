@@ -1,7 +1,15 @@
+import localFont from 'next/font/local';
 import './globals.css';
 import './website.css';
 import { siteOrigin, siteUrl, indexable } from '../lib/site';
 import { withBasePath } from '../lib/hosting';
+
+const figtree = localFont({
+  src: './fonts/Figtree.woff2',
+  weight: '300 900',
+  display: 'swap',
+  fallback: ['sans-serif'],
+});
 
 export function generateMetadata() {
   return {
@@ -17,5 +25,9 @@ export function generateMetadata() {
 
 export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#0c202d' };
 export default function RootLayout({ children }) {
-  return <html lang="en-GB"><body>{children}</body></html>;
+  return (
+    <html lang="en-GB" className={figtree.className}>
+      <body>{children}</body>
+    </html>
+  );
 }

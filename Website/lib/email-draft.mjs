@@ -1,7 +1,9 @@
 export function emailDraft({ form, service, visit, preferred }, recipient = 'info@dcmotorsltd.co.uk') {
   const subject = `Website enquiry: ${service.title} - ${form.registration.toUpperCase()}`;
   const body = [
-    'Hello DC Motors,', '', `Service: ${service.title}`, `Name: ${form.name}`, `Email: ${form.email}`,
+    'Hello DC Motors,', '', `Service: ${service.title}`,
+    ...(form.job ? [`Specific job: ${form.job}`] : []),
+    `Name: ${form.name}`, `Email: ${form.email}`,
     `Phone: ${form.phone}`, `Registration: ${form.registration.toUpperCase()}`, `Vehicle: ${form.vehicle}`,
     ...(visit ? [`Preferred visit: ${preferred.date} at ${preferred.time} (UK local time)`] : []),
     '', form.details || 'Please contact me about this service.', '',
