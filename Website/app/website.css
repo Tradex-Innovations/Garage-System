@@ -715,6 +715,43 @@
   width: min(640px, calc(100% - 24px));
 }
 
+.dc-mot-dialog {
+  width: min(900px, calc(100% - 24px));
+}
+
+.dc-mot-dialog .dc-dialog-inner {
+  padding: clamp(24px, 4vw, 36px);
+}
+
+.dc-mot-dialog h2 {
+  padding-right: 48px;
+  margin-bottom: 22px;
+}
+
+.dc-mot-dialog .dc-dialog-close {
+  width: 44px;
+  height: 44px;
+}
+
+.dc-mot-dialog .dc-mot-record {
+  padding-top: 22px;
+  overflow-wrap: anywhere;
+}
+
+.dc-mot-dialog .dc-mot-summary,
+.dc-mot-dialog .dc-test {
+  background: #f0f5f8;
+}
+
+.dc-mot-dialog .dc-mot-next p,
+.dc-mot-dialog .dc-data-source {
+  margin-bottom: 0;
+}
+
+.dc-mot-dialog .dc-recall {
+  color: #78500d;
+}
+
 .dc-service-dialog .dc-dialog-inner {
   padding: 0;
 }

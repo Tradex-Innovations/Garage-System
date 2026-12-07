@@ -3,12 +3,12 @@
 import { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 
-export default function WebsiteDialog({ titleId, closeLabel, close, className = '', children }) {
+export default function WebsiteDialog({ titleId, closeLabel, close, className = '', returnFocusRef, children }) {
   const dialog = useRef(null);
 
   useEffect(() => {
     const element = dialog.current;
-    const focusBefore = document.activeElement;
+    const focusBefore = returnFocusRef?.current || document.activeElement;
     const previousOverflow = document.body.style.overflow;
 
     element.showModal();

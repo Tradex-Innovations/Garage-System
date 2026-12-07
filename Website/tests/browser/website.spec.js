@@ -58,6 +58,7 @@ test('real MOT endpoint handles missing credentials and exposes the official alt
   await page.getByRole('button', { name: 'Check MOT', exact: true }).click();
   await expect(page.locator('.dc-mot-feedback[role=alert]')).toContainText('temporarily unavailable');
   await expect(page.getByRole('link', { name: 'Use the official GOV.UK checker' })).toHaveAttribute('href', 'https://www.gov.uk/check-mot-history');
+  await expect(page.getByRole('dialog', { name: 'MOT result', exact: true })).toHaveCount(0);
 });
 
 test('MOT UI renders test history and passes the correct registration into the enquiry', async ({ page }) => {
@@ -66,15 +67,52 @@ test('MOT UI renders test history and passes the correct registration into the e
   await page.goto('/#mot');
   await page.getByLabel('Vehicle registration for MOT').fill('AB12CDE');
   await page.getByRole('button', { name: 'Check MOT', exact: true }).click();
-  await expect(page.getByText('Latest test failed', { exact: true })).toBeVisible();
-  await expect(page.getByText('An outstanding safety recall is recorded.', { exact: false })).toBeVisible();
-  await page.getByText('View test history (1)', { exact: true }).click();
-  await expect(page.getByText('Tyre unsafe', { exact: false })).toBeVisible();
-  await page.getByRole('region', { name: 'MOT result' }).getByRole('button', { name: 'Request an MOT', exact: true }).click();
-  await expect(page.getByRole('dialog')).toBeVisible();
-  await expect(page.getByRole('dialog').getByLabel('Vehicle registration', { exact: true })).toHaveValue('AB12CDE');
+  const result = page.getByRole('dialog', { name: 'MOT result', exact: true });
+  await expect(result).toBeVisible();
+  await expect(page.locator('#mot .dc-mot-record')).toHaveCount(0);
+  await expect(result.getByText('Latest test failed', { exact: true })).toBeVisible();
+  await expect(result.getByText('An outstanding safety recall is recorded.', { exact: false })).toBeVisible();
+  await result.getByText('View test history (1)', { exact: true }).click();
+  await expect(result.getByText('Tyre unsafe', { exact: false })).toBeVisible();
+  await result.getByRole('button', { name: 'Request an MOT', exact: true }).click();
+  const enquiry = page.getByRole('dialog', { name: 'How can we help?', exact: true });
+  await expect(result).toHaveCount(0);
+  await expect(page.locator('dialog[open]')).toHaveCount(1);
+  await expect(enquiry).toBeVisible();
+  await expect(enquiry.getByLabel('Vehicle registration', { exact: true })).toHaveValue('AB12CDE');
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).not.toBeVisible();
+  await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
+});
+
+test('MOT result popup closes accessibly, restores focus and supports another lookup', async ({ page }) => {
+  await page.route('**/api/mot?**', route => route.fulfill({ json: {
+    registration: 'AB12CDE', make: 'FORD', model: 'FOCUS', colour: 'BLUE', fuel: 'Petrol',
+    status: 'first-test-due', expiryDate: null, firstTestDue: '2027-01-14', recall: 'No',
+    checkedAt: '2026-12-02T10:00:00Z', tests: [],
+  } }));
+  await page.goto('/#mot');
+  const search = page.getByRole('button', { name: 'Check MOT', exact: true });
+  const result = page.getByRole('dialog', { name: 'MOT result', exact: true });
+  await page.getByLabel('Vehicle registration for MOT').fill('AB12CDE');
+  for (const dismissal of ['close button', 'Escape', 'backdrop']) {
+    await search.click();
+    await expect(result).toBeVisible();
+    await expect(result.getByRole('button', { name: 'Close MOT result' })).toBeFocused();
+    await expect(result.getByText('FORD FOCUS', { exact: false })).toBeVisible();
+    await result.getByText('View test history (0)', { exact: true }).click();
+    await expect(result.getByText('No completed MOT tests are recorded for this vehicle.')).toBeVisible();
+    expect(await result.evaluate(dialog => dialog.scrollWidth <= dialog.clientWidth)).toBe(true);
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
+    if (dismissal === 'close button') await result.getByRole('button', { name: 'Close MOT result' }).click();
+    else if (dismissal === 'Escape') await page.keyboard.press('Escape');
+    else await page.mouse.click(3, 3);
+    await expect(result).toHaveCount(0);
+    await expect(search).toBeFocused();
+    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
+    await expect(page.getByLabel('Vehicle registration for MOT')).toHaveValue('AB12CDE');
+  }
 });
 
 test('enquiry survives a delivery failure and reports a successful response only after sending', async ({ page }) => {

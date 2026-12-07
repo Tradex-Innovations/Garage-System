@@ -10,7 +10,7 @@ Store the five `DVSA_*` settings described below in the Netlify project's produc
 
 The OAuth scope `https://tapi.dvsa.gov.uk/.default` is a public DVSA constant, also present in the official documentation and this repository's examples. If it has already been marked as a secret in Netlify, use `SECRETS_SCAN_OMIT_KEYS=DVSA_SCOPE` for production to avoid that public value triggering a false positive. Keep secret scanning enabled for the client secret, API key and all other credentials.
 
-Netlify uses the registration form and returns MOT results on this website. The GitHub Pages copy described below remains a separate static preview and uses the official GOV.UK link. SMTP needs separate configuration before server-hosted enquiry emails can be delivered.
+Netlify uses the registration form and opens MOT results in a popup with vehicle details, test history and an MOT enquiry action. Closing the popup restores focus to the search button; requesting an MOT opens the enquiry form with the registration prefilled. The GitHub Pages copy described below remains a separate static preview and uses the official GOV.UK link. SMTP needs separate configuration before server-hosted enquiry emails can be delivered.
 
 ## GitHub Pages
 
