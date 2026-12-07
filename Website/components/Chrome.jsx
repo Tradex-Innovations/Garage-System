@@ -18,7 +18,7 @@ export function Header({ overlay = false }) {
   }, [overlay]);
   return <div className={overlay ? `dc-home-chrome ${scrolled || open ? 'dc-home-chrome-solid' : ''}` : 'dc-chrome'}>
     <a className="dc-skip" href="#main">Skip to content</a>
-    <div className="dc-utility"><div className="dc-container"><span><MapPin size={15} />Cheltenham</span><div><span className="dc-hours"><Clock3 size={15} />Mon–Fri 9:30–18:00 · Sat 9:30–15:00</span><a href={`tel:${site.telephone}`}><Phone size={15} />{site.phone}</a><a href="https://billing.dcmotorsltd.co.uk/" target="_blank" rel="noreferrer"><Receipt size={15} />View & pay invoice</a></div></div></div>
+    <div className="dc-utility"><div className="dc-container"><span><MapPin size={15} />Cheltenham</span><div><span className="dc-hours"><Clock3 size={15} />Mon–Fri 9:00–18:00 · Sat 9:30–15:00</span><a href={`tel:${site.telephone}`}><Phone size={15} />{site.phone}</a><a href="https://billing.dcmotorsltd.co.uk/" target="_blank" rel="noreferrer"><Receipt size={15} />View & pay invoice</a></div></div></div>
     <header className="dc-header"><div className="dc-container dc-nav">
       <Link className="dc-logo" href="/" aria-label="DC Motors home"><img src={withBasePath('/dc-motors-logo.png')} width="205" height="46" alt="DC Motors UK" /></Link>
       <nav aria-label="Main navigation" id="main-navigation" className={`dc-nav-links ${open ? 'dc-nav-open' : ''}`} onClick={() => setOpen(false)}>
@@ -60,7 +60,7 @@ export function Footer({ onBook }) {
           <section>
             <h2>Opening hours</h2>
             <dl className="dc-footer-hours">
-              <div><dt>Mon–Fri</dt><dd>9:30am–6pm</dd></div>
+              <div><dt>Mon–Fri</dt><dd>9:00am–6pm</dd></div>
               <div><dt>Saturday</dt><dd>9:30am–3pm</dd></div>
               <div><dt>Sunday</dt><dd>Closed</dd></div>
             </dl>

@@ -39,7 +39,7 @@ test('MOT UI renders test history and passes the correct registration into the e
   await expect(page.getByText('An outstanding safety recall is recorded.', { exact: false })).toBeVisible();
   await page.getByText('View test history (1)', { exact: true }).click();
   await expect(page.getByText('Tyre unsafe', { exact: false })).toBeVisible();
-  await page.getByRole('button', { name: 'Request an MOT', exact: true }).click();
+  await page.getByRole('region', { name: 'MOT result' }).getByRole('button', { name: 'Request an MOT', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByRole('dialog').getByLabel('Vehicle registration', { exact: true })).toHaveValue('AB12CDE');
   await page.keyboard.press('Escape');

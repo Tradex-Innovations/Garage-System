@@ -2,6 +2,16 @@
 
 The customer website, built from the approved prototype. The admin demonstration remains in `../Prototype/`. There are two build targets: a Node server with DVSA/SMTP endpoints, and a static GitHub Pages site with official MOT and email-app contact actions.
 
+## Netlify production
+
+The existing project is [starlit-kitsune-3f18fd](https://starlit-kitsune-3f18fd.netlify.app/), connected to `Tradex-Innovations/Garage-System`. Its production branch is `main`. In Netlify's developer settings, use the **Next.js** runtime, base directory `Website`, build command `next build`, publish directory `.next` (relative to the base directory), and Node.js 24. The runtime deploys `/api/mot` as a server endpoint; do not use `build:pages` for this deployment.
+
+Store the five `DVSA_*` settings described below in the Netlify project's production environment, with Functions access. The client secret and API key must be marked as secrets. They must never use the `NEXT_PUBLIC_` prefix or be committed to Git. Keep production credentials out of Deploy Previews and branch deployments. Deploy the project again after environment changes so the server receives them.
+
+The OAuth scope `https://tapi.dvsa.gov.uk/.default` is a public DVSA constant, also present in the official documentation and this repository's examples. If it has already been marked as a secret in Netlify, use `SECRETS_SCAN_OMIT_KEYS=DVSA_SCOPE` for production to avoid that public value triggering a false positive. Keep secret scanning enabled for the client secret, API key and all other credentials.
+
+Netlify uses the registration form and returns MOT results on this website. The GitHub Pages copy described below remains a separate static preview and uses the official GOV.UK link. SMTP needs separate configuration before server-hosted enquiry emails can be delivered.
+
 ## GitHub Pages
 
 The repository's `.github/workflows/deploy-pages.yml` publishes the customer website at **https://tradex-innovations.github.io/Garage-System/** and preserves the workshop demo at **https://tradex-innovations.github.io/Garage-System/admin/**. Pushes to `main` that change the website, prototype or workflow trigger a new deployment. The old `/website/` and service URLs redirect to the customer website's new URLs.
@@ -30,7 +40,7 @@ cp .env.example .env.local # only if .env.local does not already exist
 npm run dev
 ```
 
-Open **http://127.0.0.1:3001**. A local `.env.local` has already been created for this checkout, with a random enquiry-signing secret. DVSA and SMTP credentials are intentionally empty. The UI never fabricates MOT records or reports an email as sent when delivery fails.
+Open **http://127.0.0.1:3001**. The ignored local `.env.local` holds the supplied DVSA configuration and the enquiry-signing secret. SMTP credentials need separate configuration. The UI never fabricates MOT records or reports an email as sent when delivery fails.
 
 ## Implemented
 
@@ -91,7 +101,7 @@ npm run build
 npm run test:e2e
 ```
 
-Unit/integration coverage includes UK date rules, token tampering/expiry, form validation, upload limits/signatures, email HTML escaping, duplicate submissions, missing credentials, DVSA token caching/refresh, error mapping and newer failed MOT tests. A local TLS SMTP server receives the email/attachment integration test; no test sends email to DC Motors. Browser tests start their own production server on port 3011 with DVSA/SMTP credentials explicitly disabled, so they cannot use a configured live mailbox. They exercise desktop/mobile pages, the enquiry flow, MOT results using intercepted fixtures, and actual missing-credential API responses. These checks do not establish that the unconfigured DVSA account or company email works live.
+Unit/integration coverage includes UK date rules, token tampering/expiry, form validation, upload limits/signatures, email HTML escaping, duplicate submissions, missing credentials, DVSA token caching/refresh, error mapping and newer failed MOT tests. A local TLS SMTP server receives the email/attachment integration test; no test sends email to DC Motors. Browser tests start their own production server on port 3011 with DVSA/SMTP credentials explicitly disabled, so they cannot use a configured live mailbox. They exercise desktop/mobile pages, the enquiry flow, MOT results using intercepted fixtures, and actual missing-credential API responses. OAuth authentication is a separate credential check; a real vehicle lookup and company email delivery require their own authorised end-to-end checks.
 
 ## Node server hosting
 

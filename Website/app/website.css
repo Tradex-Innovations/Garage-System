@@ -574,6 +574,11 @@
   background: #16204b;
 }
 
+.dc-supplier-logos .dc-supplier-logo-mercedes {
+  width: 64px;
+  height: 64px;
+}
+
 @media (max-width: 700px) {
   .dc-parts-suppliers {
     --dc-supplier-gap: 8px;

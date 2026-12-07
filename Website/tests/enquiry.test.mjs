@@ -17,6 +17,8 @@ test('UK dates and opening times observe UK time, Sundays, Saturday closing and 
   assert.equal(ukToday(new Date('2026-07-01T23:30:00Z')), '2026-07-02');
   assert.equal(isOpenDate('2026-02-30', new Date('2026-01-01')), false);
   assert.equal(preferredTimes('2026-12-06', now).length, 0);
+  assert.equal(preferredTimes('2026-12-04', now)[0], '09:00');
+  assert.equal(preferredTimes('2026-12-05', now)[0], '09:30');
   assert.equal(preferredTimes('2026-12-05', now).at(-1), '14:30');
   assert.equal(preferredTimes('2026-12-04', now).at(-1), '17:30');
   assert.equal(preferredTimes('2026-12-01', now).length, 0);
@@ -44,7 +46,10 @@ test('server rejects consent omission, header injection, invalid contact details
 });
 
 test('preferred dates and times are validated on the server', () => {
-  const f = valid(); f.set('date', '2026-12-05'); f.set('time', '14:30'); assert.equal(validateEnquiry(f, now).time, '14:30');
+  const f = valid(); f.set('date', '2026-12-04'); f.set('time', '09:00'); assert.equal(validateEnquiry(f, now).time, '09:00');
+  f.set('time', '08:30'); assert.throws(() => validateEnquiry(f, now));
+  f.set('date', '2026-12-05'); f.set('time', '09:00'); assert.throws(() => validateEnquiry(f, now));
+  f.set('time', '14:30'); assert.equal(validateEnquiry(f, now).time, '14:30');
   f.set('time', '15:00'); assert.throws(() => validateEnquiry(f, now));
   f.set('date', '2026-12-06'); assert.throws(() => validateEnquiry(f, now));
 });

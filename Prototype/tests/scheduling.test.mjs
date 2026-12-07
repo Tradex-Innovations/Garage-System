@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { SAMPLE_CUSTOMERS, openingHours } from "../lib/demo.js";
+import { SAMPLE_CUSTOMERS, minutes, openingHours, timeLabel } from "../lib/demo.js";
 import { addRequest, draftQuote, seedWorkspace } from "../lib/business.js";
 import { acceptRequestedSlot, addDays, availableSlots, bookingConflict, proposeBookingSlot, rejectBookingRequest, replyToProposal, rescheduleAppointment, workshopDate } from "../lib/scheduling.js";
 
@@ -18,7 +18,8 @@ function requestAt(workspace, service = "MOT test", type = "MOT booking") {
 
 test("MOT requests reserve a lane, respect durations and disappear after decline", () => {
   const { workspace, id, slot } = requestAt(seedWorkspace());
-  assert.ok(!availableSlots(workspace, slot.date, "MOT test").some(item => item.time === slot.time || item.time === "10:00"));
+  const heldHalfHour = timeLabel(minutes(slot.time) + 30);
+  assert.ok(!availableSlots(workspace, slot.date, "MOT test").some(item => item.time === slot.time || item.time === heldHalfHour));
   const result = rejectBookingRequest(workspace, id, "Workshop unavailable");
   assert.equal(result.workspace.requests[0].status, "Rejected");
   assert.ok(availableSlots(result.workspace, slot.date, "MOT test").some(item => item.time === slot.time));
@@ -107,6 +108,13 @@ test("Sundays and past dates expose no bookable times", () => {
   while (openingHours(sunday)) sunday = addDays(sunday, 1);
   assert.deepEqual(availableSlots(seedWorkspace(), sunday, "MOT test"), []);
   assert.deepEqual(availableSlots(seedWorkspace(), addDays(workshopDate(), -1), "MOT test"), []);
+});
+
+test("weekday availability starts at 09:00 while Saturdays still start at 09:30", () => {
+  const workspace = { jobs: [], requests: [] };
+  const timing = { today: "2026-12-01", nowMinutes: 0 };
+  assert.equal(availableSlots(workspace, "2026-12-04", "MOT test", timing)[0].time, "09:00");
+  assert.equal(availableSlots(workspace, "2026-12-05", "MOT test", timing)[0].time, "09:30");
 });
 
 test("staff rescheduling keeps the job, request and message preview consistent", () => {

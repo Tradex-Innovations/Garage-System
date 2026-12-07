@@ -5,3 +5,6 @@
 - workshop.jpg: illustrative Unsplash engine photograph, https://images.unsplash.com/photo-1486262715619-67b85e0b08d3. Does not claim to show DC Motors premises or completed work.
 
 The DC Motors logo is the supplied client's artwork, converted from WebP to PNG for compatibility; the favicon crops its circular symbol. The logo is rendered white over the film and in its original blue on solid headers.
+
+- suppliers/mercedes-benz.webp: client-supplied Mercedes-Benz logo from 44000e6bdca17040b834adae332d960b.png, resized to 384 pixels and converted to lossless WebP with transparency preserved.
+- suppliers/tsp.webp: client-supplied TSP Performance Builds logo from TSP_logo_005.png.avif, converted to lossless WebP with its original dimensions and transparency preserved.

@@ -15,11 +15,12 @@ export function isOpenDate(date, now = new Date()) {
 export function preferredTimes(date, now = new Date()) {
   if (!isOpenDate(date, now)) return [];
   const saturday = new Date(`${date}T12:00:00Z`).getUTCDay() === 6;
+  const first = saturday ? 9 * 60 + 30 : 9 * 60;
   const last = saturday ? 14 * 60 + 30 : 17 * 60 + 30;
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(now);
   const minuteNow = +parts.find(p => p.type === 'hour').value * 60 + +parts.find(p => p.type === 'minute').value;
   const result = [];
-  for (let minute = 9 * 60 + 30; minute <= last; minute += 30) {
+  for (let minute = first; minute <= last; minute += 30) {
     if (date === ukToday(now) && minute <= minuteNow + 60) continue;
     result.push(`${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`);
   }

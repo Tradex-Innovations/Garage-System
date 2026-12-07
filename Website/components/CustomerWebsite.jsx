@@ -33,13 +33,15 @@ const partsSuppliers = [
   ['Euro Car Parts', 'euro-car-parts.svg', 'dc-supplier-logo-navy'],
   ['NAPA Auto Parts', 'napa.png'],
   ['Motor Parts Direct', 'motor-parts-direct.png'],
+  ['Mercedes-Benz', 'mercedes-benz.webp', 'dc-supplier-logo-mercedes'],
+  ['TSP', 'tsp.webp'],
 ];
 const faq = [
   ['Is my appointment confirmed when I submit a request?', 'Send us your vehicle details and a preferred visit date. The workshop will contact you to agree the work and confirm a time. Sending an enquiry does not confirm an appointment.'],
   ['Can I get a quote before bringing my car in?', 'Yes. Choose the service you need and describe the work or symptoms. Photos can help explain your enquiry. Some work may require an inspection before a final price can be agreed.'],
   ['Can I arrange my MOT and service together?', 'Yes. Choose the MOT + service package and share your preferred date. Our team will confirm the service, price and appointment with you.'],
   ['Can I pay my invoice online?', 'The View & pay invoice link opens the existing DC Motors billing website. Payments are handled securely on the billing website.'],
-  ['Where are you and when are you open?', 'Find us at Unit 02, Neptune Business Park, Cheltenham, GL51 9FB. Published opening hours are Monday to Friday, 9:30am–6pm and Saturday, 9:30am–3pm. Closed on Sunday.'],
+  ['Where are you and when are you open?', 'Find us at Unit 02, Neptune Business Park, Cheltenham, GL51 9FB. Published opening hours are Monday to Friday, 9:00am–6pm and Saturday, 9:30am–3pm. Closed on Sunday.'],
 ];
 
 function Icon({ name, ...props }) { const Component = icons[name] || CarFront; return <Component aria-hidden="true" {...props} />; }

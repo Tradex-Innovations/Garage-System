@@ -43,7 +43,7 @@ export const pendingApproval = job => job.estimateSent && job.items.some(item =>
 export function openingHours(date) {
   const day = new Date(`${date}T12:00:00Z`).getUTCDay();
   if (!Number.isFinite(day) || day === 0) return null;
-  return { start: 570, end: day === 6 ? 900 : 1080 };
+  return { start: day === 6 ? 570 : 540, end: day === 6 ? 900 : 1080 };
 }
 export function findConflict(jobs, booking, excludeId) {
   const start = minutes(booking.time), end = start + Number(booking.duration);
