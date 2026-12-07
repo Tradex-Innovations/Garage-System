@@ -1,11 +1,12 @@
 import { addHeroChecks } from './helpers/hero-checks.js';
 import { test, expect } from '@playwright/test';
+import { services } from '../../lib/services.js';
 
 const base = '/Garage-System';
 test('The service title opens the matching artwork and passes the service to the enquiry', async ({ page }) => {
   await page.goto(`${base}/#services`);
   const cards = page.locator('#services .dc-service-card');
-  await expect(cards).toHaveCount(7);
+  await expect(cards).toHaveCount(14);
 
   for (const card of await cards.all()) {
     const title = await card.getByRole('heading').innerText();
@@ -41,7 +42,7 @@ test('Pages export has correct routes, images, metadata and official MOT link', 
   // Let link prefetches finish before full-page navigation; WebKit otherwise
   // reports the intentionally cancelled fetches as page errors.
   await page.waitForLoadState('networkidle');
-  for (const slug of ['mot', 'full-service', 'major-service', 'mot-service-package', 'diagnostic-check', 'clutch-replacement', 'general-repairs']) {
+  for (const { slug } of services) {
     const response = await page.goto(`${base}/services/${slug}/`); expect(response.status()).toBe(200);
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', `https://tradex-innovations.github.io${base}/services/${slug}/`);
     await expect(page.locator('h1')).toBeVisible();

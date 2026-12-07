@@ -107,12 +107,28 @@ test('request throttles expire and reject bursts', () => {
 });
 
 
-test('only the seven current services can be requested', () => {
-  for (const slug of ['mot', 'full-service', 'major-service', 'mot-service-package', 'diagnostic-check', 'clutch-replacement', 'general-repairs']) {
+test('all current services can be requested and retired services stay unavailable', () => {
+  for (const slug of ['mot', 'full-service', 'major-service', 'mot-service-package', 'diagnostic-check', 'clutch-replacement', 'general-repairs', 'pre-mot', 'brake-fluid-replacement', 'winter-health-check', 'front-brakes-discs-pads', 'front-brake-pads', 'rear-brakes-discs-pads', 'rear-brake-pads']) {
     const f = valid(); f.set('service', slug); assert.equal(validateEnquiry(f, now).slug, slug);
   }
   for (const slug of ['wrapping', 'branding', 'servicing', 'repairs']) {
     const f = valid(); f.set('service', slug); assert.throws(() => validateEnquiry(f, now));
+  }
+});
+
+test('new service enquiries use catalogue prices rather than customer-supplied prices', () => {
+  for (const [slug, price] of [
+    ['pre-mot', '£50.00'], ['brake-fluid-replacement', '£85.00'], ['winter-health-check', '£50.00'],
+    ['front-brakes-discs-pads', 'From £195.60'], ['front-brake-pads', 'From £106.80'],
+    ['rear-brakes-discs-pads', 'From £286.41'], ['rear-brake-pads', 'From £106.80'],
+  ]) {
+    const form = valid(); form.set('service', slug); form.set('details', ''); form.set('price', '£0.01');
+    const message = enquiryMessage(validateEnquiry(form, now), 'DC-TEST');
+    assert.ok(message.text.includes(`Website price: ${price}`));
+    assert.ok(!message.text.includes('£0.01'));
+    if (slug.includes('brake') && slug !== 'brake-fluid-replacement') {
+      assert.ok(message.text.includes('Final price confirmed for your vehicle.'));
+    }
   }
 });
 

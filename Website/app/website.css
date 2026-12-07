@@ -126,11 +126,30 @@
   font-size: 16px;
 }
 
-.dc-service-card-content .dc-service-card-price {
-  margin: 0 0 8px;
+.dc-service-pricing {
+  margin: 0 0 18px;
+}
+
+.dc-service-pricing .dc-service-price {
+  margin: 0;
   color: #006a9e;
   font-size: 18px;
   font-weight: 700;
+}
+
+.dc-service-pricing .dc-service-price-note {
+  margin: 5px 0 0;
+  color: #486577;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.dc-form .dc-service-pricing {
+  padding: 14px 16px;
+  margin: 0;
+  border: 1px solid #d1e7f1;
+  border-radius: 7px;
+  background: #f2f9fd;
 }
 
 .dc-service-card-title:hover,

@@ -8,6 +8,7 @@ import PreferredVisit from './PreferredVisit';
 import { staticHosting, withBasePath } from '../lib/hosting';
 import { emailDraft } from '../lib/email-draft.mjs';
 import EmailDraft from './EmailDraft';
+import ServicePrice from './ServicePrice';
 
 export default function EnquiryForm({ initialService = 'full-service', initialJob = '', initialRegistration = '', initialDetails = '', readBookingQuery = false }) {
   const [step, setStep] = useState(1);
@@ -80,6 +81,7 @@ export default function EnquiryForm({ initialService = 'full-service', initialJo
         setSlug(event.target.value);
         update('job', '');
       }}>{services.map(s => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label>
+      <ServicePrice service={service} />
       {jobs.length > 0 && <label>Specific job (optional)
         <select name="job" value={form.job} onChange={event => update('job', event.target.value)}>
           <option value="">Not sure or another job</option>

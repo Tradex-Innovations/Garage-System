@@ -44,7 +44,8 @@ Open **http://127.0.0.1:3001**. The ignored local `.env.local` holds the supplie
 
 ## Implemented
 
-- Responsive homepage with the supplied silent, 25-second workshop video, transparent navigation, autoplay from the initial HTML and a loading poster, without a video overlay, header dividers or playback controls, and seven current service pages. FAQs and mobile contact buttons remain available.
+- Responsive homepage with the supplied silent, 25-second workshop video, transparent navigation, autoplay from the initial HTML and a loading poster, without a video overlay, header dividers or playback controls, and fourteen current service pages. FAQs and mobile contact buttons remain available.
+- The shared catalogue includes the client-supplied pre-MOT, brake-fluid, winter-check and brake-replacement prices, the £83/hour repair labour rate, and the £34.99 MOT offer with a full or major service. Brake replacement prices are shown as starting prices because the supplied BookMyGarage screenshots quote for a specific vehicle. Cards, service pages, enquiry forms and email messages share the same pricing information.
 - Dedicated `/book/`, `/quote/` and `/contact/` enquiry pages, plus enquiry dialogs on service/home pages.
 - Two-step enquiry form with vehicle/contact validation, optional preferred visit date/time, and up to three real email photo attachments (5 MB each, 10 MB total).
 - Server-side SMTP delivery to `ENQUIRY_TO`, trusted `MAIL_FROM`, customer `Reply-To`, HTML/plain-text email, enquiry reference and success only after the SMTP server accepts the company recipient. No customer confirmation emails are sent automatically.

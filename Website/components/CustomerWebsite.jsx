@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowLeft, ArrowRight, CalendarCheck, CalendarDays, CarFront, Check, ChevronDown, ClipboardCheck, Cog, Gauge, MapPin, MessageCircle, ScanLine, Settings2, ShieldCheck, Wrench } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, CalendarCheck, CalendarDays, CarFront, Check, ChevronDown, CircleDot, ClipboardCheck, Cog, Droplets, Gauge, MapPin, MessageCircle, ScanLine, Settings2, ShieldCheck, Snowflake, Wrench } from 'lucide-react';
 import { jobsForService, services } from '../lib/services';
 import { site } from '../lib/site';
 import { Header, Footer } from './Chrome';
@@ -11,16 +11,24 @@ import CustomerReviews from './CustomerReviews';
 import HeroVideo from './HeroVideo';
 import EnquiryDialog from './EnquiryDialog';
 import WebsiteDialog from './WebsiteDialog';
+import ServicePrice from './ServicePrice';
 import { withBasePath } from '../lib/hosting';
 
-const icons = { ClipboardCheck, Gauge, Wrench, Settings2, CalendarCheck, ScanLine, Cog };
+const icons = { ClipboardCheck, Gauge, Wrench, Settings2, CalendarCheck, ScanLine, Cog, Droplets, Snowflake, CircleDot };
 const featuredServiceSlug = 'mot-service-package';
 const serviceCardOrder = new Map([
   featuredServiceSlug,
   'mot',
+  'pre-mot',
   'full-service',
   'major-service',
   'diagnostic-check',
+  'brake-fluid-replacement',
+  'winter-health-check',
+  'front-brakes-discs-pads',
+  'front-brake-pads',
+  'rear-brakes-discs-pads',
+  'rear-brake-pads',
   'general-repairs',
   'clutch-replacement',
 ].map((slug, index) => [slug, index]));
@@ -96,6 +104,7 @@ function ServiceDialog({ service, close, request }) {
       <ServiceArtwork service={service} />
       <div className="dc-service-dialog-content">
         <h2 id="service-preview-title">{service.title}</h2>
+        <ServicePrice service={service} />
         <p>{service.intro}</p>
         {jobs.length > 0 && (
           <div className="dc-service-jobs">
@@ -145,7 +154,7 @@ export default function CustomerWebsite({ serviceSlug }) {
       {selected ? <>
         <section className="dc-service-hero dc-container">
           <Link href={`${home}#services`} className="dc-back"><ArrowLeft size={16} />All services</Link>
-          <div className="dc-service-hero-grid"><div><Eyebrow>{selected.tag} / CHELTENHAM</Eyebrow><h1>{selected.title}<span>With care, by DC.</span></h1><p>{selected.intro}</p><button className="dc-btn dc-primary" onClick={() => openRequest(selected.slug)}><Icon name={selected.icon} size={18} />{selected.action}</button></div><ServiceArtwork service={selected} /></div>
+          <div className="dc-service-hero-grid"><div><Eyebrow>{selected.tag} / CHELTENHAM</Eyebrow><h1>{selected.title}<span>With care, by DC.</span></h1><ServicePrice service={selected} /><p>{selected.intro}</p><button className="dc-btn dc-primary" onClick={() => openRequest(selected.slug)}><Icon name={selected.icon} size={18} />{selected.action}</button></div><ServiceArtwork service={selected} /></div>
         </section>
         <section className="dc-container dc-service-details" data-reveal><div><Eyebrow>MADE STRAIGHTFORWARD</Eyebrow><h2>A clear next step.<br />A car in good hands.</h2></div><div>{selected.includes.map((item, i) => <div className="dc-inclusion" key={item}><Check size={20} /><h3>{item}</h3><Check size={20} /></div>)}</div></section>
       </> : <>
@@ -185,7 +194,7 @@ export default function CustomerWebsite({ serviceSlug }) {
                     {service.title}
                   </Link>
                 </h3>
-                {service.price && <p className="dc-service-card-price">{service.price}</p>}
+                <ServicePrice service={service} />
                 <p>{service.summary}</p>
                 <button
                   type="button"
@@ -193,7 +202,7 @@ export default function CustomerWebsite({ serviceSlug }) {
                   aria-haspopup="dialog"
                   onClick={() => openRequest(service.slug, { details: service.priceAction && 'Please let me know the price for this service.' })}
                 >
-                  {service.priceAction || service.action}
+                  <Icon name={service.icon} size={18} />{service.priceAction || service.action}
                 </button>
               </div>
             </article>

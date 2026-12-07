@@ -75,8 +75,11 @@ export async function validateAttachments(files) {
 
 const escapeHtml = value => String(value || 'Not supplied').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function enquiryMessage(enquiry, reference, attachments = []) {
+  const service = services.find(item => item.slug === enquiry.slug);
   const rows = [
     ['Reference', reference], ['Service', enquiry.service],
+    ...(service?.price ? [['Website price', service.price]] : []),
+    ...(service?.priceNote ? [['Pricing information', service.priceNote]] : []),
     ...(enquiry.job ? [['Specific job', enquiry.job]] : []),
     ['Name', enquiry.name], ['Email', enquiry.email],
     ['Phone', enquiry.phone], ['Registration', enquiry.registration], ['Vehicle', enquiry.vehicle],

@@ -1,14 +1,15 @@
 import { addHeroChecks } from './helpers/hero-checks.js';
 import { test, expect } from '@playwright/test';
 import { createServer } from 'node:http';
+import { services } from '../../lib/services.js';
 
 test('homepage and all customer routes work without the admin demonstration', async ({ page }) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Your car.');
   await expect(page.getByRole('link', { name: /Workshop demo/ })).toHaveCount(0);
-  await expect(page.locator('.dc-services > article')).toHaveCount(7);
-  for (const slug of ['mot', 'full-service', 'major-service', 'mot-service-package', 'diagnostic-check', 'clutch-replacement', 'general-repairs']) {
+  await expect(page.locator('.dc-services > article')).toHaveCount(14);
+  for (const { slug } of services) {
     await page.goto(`/services/${slug}/`);
     await expect(page.locator('h1')).toBeVisible();
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href', new RegExp(`/services/${slug}/$`));
@@ -19,6 +20,36 @@ test('homepage and all customer routes work without the admin demonstration', as
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   expect(errors).toEqual([]);
+});
+
+test('new service cards keep their prices and selections through the enquiry flow', async ({ page }) => {
+  await page.goto('/#services');
+  for (const [title, slug, price] of [
+    ['Pre-MOT check', 'pre-mot', '£50.00'],
+    ['Brake fluid replacement', 'brake-fluid-replacement', '£85.00'],
+    ['Winter health check', 'winter-health-check', '£50.00'],
+    ['Front brakes (discs & pads)', 'front-brakes-discs-pads', 'From £195.60'],
+    ['Front brakes (pads)', 'front-brake-pads', 'From £106.80'],
+    ['Rear brakes (discs & pads)', 'rear-brakes-discs-pads', 'From £286.41'],
+    ['Rear brakes (pads)', 'rear-brake-pads', 'From £106.80'],
+  ]) {
+    const card = page.locator('.dc-service-card').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
+    await expect(card.locator('.dc-service-price')).toHaveText(price);
+    await card.getByRole('link', { name: title, exact: true }).click();
+    const preview = page.getByRole('dialog', { name: title, exact: true });
+    await expect(preview.locator('.dc-service-price')).toHaveText(price);
+    await preview.getByRole('button', { name: /Request/ }).click();
+    const enquiry = page.getByRole('dialog', { name: 'How can we help?', exact: true });
+    await expect(enquiry.getByLabel('How can we help?')).toHaveValue(slug);
+    await expect(enquiry.locator('.dc-service-price')).toHaveText(price);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await enquiry.getByRole('button', { name: 'Close enquiry' }).click();
+  }
+  await page.goto('/book/?service=general-repairs');
+  await expect(page.locator('.dc-service-price-note')).toContainText('£83/hour');
+  await page.getByLabel('How can we help?').selectOption('mot');
+  await expect(page.locator('.dc-service-price')).toHaveText('£54.85');
+  await expect(page.locator('.dc-service-price-note')).toContainText('£34.99 when booked with a full or major service.');
 });
 
 test('real MOT endpoint handles missing credentials and exposes the official alternative', async ({ page }) => {
