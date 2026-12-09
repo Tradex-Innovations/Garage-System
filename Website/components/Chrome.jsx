@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CalendarDays, ChevronDown, Clock3, MapPin, Menu, MessageCircle, Phone, Receipt, X } from 'lucide-react';
 import { site } from '../lib/site';
 import { withBasePath } from '../lib/hosting';
+import { ChristmasHours } from './ChristmasHours';
 
 export function Header({ overlay = false }) {
   const [open, setOpen] = useState(false);
@@ -64,6 +65,7 @@ export function Footer({ onBook }) {
               <div><dt>Saturday</dt><dd>9:30am–3pm</dd></div>
               <div><dt>Sunday</dt><dd>Closed</dd></div>
             </dl>
+            <ChristmasHours />
             <Link
               href="/book/"
               className="dc-btn dc-white dc-footer-book"

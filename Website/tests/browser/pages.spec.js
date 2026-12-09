@@ -1,6 +1,13 @@
 import { addHeroChecks } from './helpers/hero-checks.js';
 import { test, expect } from '@playwright/test';
 import { services } from '../../lib/services.js';
+import { christmasNoticeKey } from '../../lib/dates.mjs';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(key => {
+    if (window === window.top) sessionStorage.setItem(key, '1');
+  }, christmasNoticeKey);
+});
 
 const base = '/Garage-System';
 test('The service title opens the matching artwork and passes the service to the enquiry', async ({ page }) => {

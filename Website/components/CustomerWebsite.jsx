@@ -12,6 +12,7 @@ import HeroVideo from './HeroVideo';
 import EnquiryDialog from './EnquiryDialog';
 import WebsiteDialog from './WebsiteDialog';
 import ServicePrice from './ServicePrice';
+import { ChristmasHero } from './ChristmasHours';
 import { withBasePath } from '../lib/hosting';
 
 const icons = { ClipboardCheck, Gauge, Wrench, Settings2, CalendarCheck, ScanLine, Cog, Droplets, Snowflake, CircleDot };
@@ -162,6 +163,7 @@ export default function CustomerWebsite({ serviceSlug }) {
           <HeroVideo />
           <div className="dc-hero-content dc-container"><h1>Your car.<br /><span>Our craft.</span></h1><p>MOT, servicing & repairs.<br />Expert car care in Cheltenham.</p><div className="dc-hero-actions"><button className="dc-btn dc-primary" onClick={() => openRequest()}><CalendarDays size={18} />Book a service</button><button className="dc-btn dc-glass" onClick={() => openRequest('general-repairs')}><Wrench size={18} />Get a repair quote</button></div></div>
           <a className="dc-explore" href="#services" aria-label="Explore our services"><ArrowDown size={19} /></a>
+          <ChristmasHero />
         </section>
         <div className="dc-trust-strip dc-container"><span><Wrench />Mechanical know-how</span><i /><span><ShieldCheck />Care with confidence</span><i /><span><ClipboardCheck />MOT, servicing & repairs</span><i /><span><MapPin />One Cheltenham workshop</span></div>
       </>}

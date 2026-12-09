@@ -1,6 +1,7 @@
 import CustomerWebsite from '../components/CustomerWebsite';
 import { siteUrl, site } from '../lib/site';
 import { services } from '../lib/services';
+import { christmasHours } from '../lib/dates.mjs';
 
 export const metadata = { alternates: { canonical: siteUrl('/') } };
 export default function HomePage() {
@@ -12,6 +13,10 @@ export default function HomePage() {
       { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
       { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:30', closes: '15:00' },
     ],
+    specialOpeningHoursSpecification: Object.entries(christmasHours).map(([date, hours]) => ({
+      '@type': 'OpeningHoursSpecification', validFrom: date, validThrough: date,
+      opens: hours?.opens ?? '00:00', closes: hours?.closes ?? '00:00',
+    })),
     hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Workshop services', itemListElement: services.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, url: siteUrl(`/services/${s.slug}/`) } })) },
   };
   return <><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schema).replace(/</g, '\\u003c') }} /><CustomerWebsite /></>;

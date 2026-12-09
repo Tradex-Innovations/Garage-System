@@ -2,6 +2,13 @@ import { addHeroChecks } from './helpers/hero-checks.js';
 import { test, expect } from '@playwright/test';
 import { createServer } from 'node:http';
 import { services } from '../../lib/services.js';
+import { christmasNoticeKey } from '../../lib/dates.mjs';
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(key => {
+    if (window === window.top) sessionStorage.setItem(key, '1');
+  }, christmasNoticeKey);
+});
 
 test('homepage and all customer routes work without the admin demonstration', async ({ page }) => {
   const errors = []; page.on('pageerror', e => errors.push(e.message));
