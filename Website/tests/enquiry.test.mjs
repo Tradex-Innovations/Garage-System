@@ -108,7 +108,7 @@ test('request throttles expire and reject bursts', () => {
 
 
 test('all current services can be requested and retired services stay unavailable', () => {
-  for (const slug of ['mot', 'full-service', 'major-service', 'mot-service-package', 'diagnostic-check', 'clutch-replacement', 'general-repairs', 'pre-mot', 'brake-fluid-replacement', 'winter-health-check', 'front-brakes-discs-pads', 'front-brake-pads', 'rear-brakes-discs-pads', 'rear-brake-pads']) {
+  for (const slug of ['mot', 'full-service', 'major-service', 'mot-service-package', 'diagnostic-check', 'clutch-replacement', 'general-repairs', 'pre-mot', 'brake-repairs', 'brake-fluid-replacement', 'winter-health-check', 'front-brakes-discs-pads', 'front-brake-pads', 'rear-brakes-discs-pads', 'rear-brake-pads']) {
     const f = valid(); f.set('service', slug); assert.equal(validateEnquiry(f, now).slug, slug);
   }
   for (const slug of ['wrapping', 'branding', 'servicing', 'repairs']) {
@@ -130,6 +130,17 @@ test('new service enquiries use catalogue prices rather than customer-supplied p
       assert.ok(message.text.includes('Final price confirmed for your vehicle.'));
     }
   }
+
+  const form = valid();
+  form.set('service', 'brake-repairs');
+  form.set('job', 'Rear brakes (discs & pads)');
+  form.set('price', '£0.01');
+  const message = enquiryMessage(validateEnquiry(form, now), 'DC-TEST');
+  assert.ok(message.text.includes('Specific job: Rear brakes (discs & pads)'));
+  assert.ok(message.text.includes('Website price: From £286.41'));
+  assert.ok(!message.text.includes('£0.01'));
+  form.set('job', 'Unlisted brake job');
+  assert.throws(() => validateEnquiry(form, now), /Choose a job listed/);
 });
 
 test('diagnostic and repair enquiries require symptoms, routine bookings do not', () => {

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowDown, ArrowLeft, ArrowRight, CalendarCheck, CalendarDays, CarFront, Check, ChevronDown, CircleDot, ClipboardCheck, Cog, Droplets, Gauge, MapPin, MessageCircle, ScanLine, Settings2, ShieldCheck, Snowflake, Wrench } from 'lucide-react';
-import { jobsForService, services } from '../lib/services';
+import { brakeJobs, jobsForService, publicServices, services } from '../lib/services';
 import { site } from '../lib/site';
 import { Header, Footer } from './Chrome';
 import MotSearch from './MotSearch';
@@ -23,16 +23,12 @@ const serviceCardOrder = new Map([
   'full-service',
   'major-service',
   'diagnostic-check',
-  'brake-fluid-replacement',
   'winter-health-check',
-  'front-brakes-discs-pads',
-  'front-brake-pads',
-  'rear-brakes-discs-pads',
-  'rear-brake-pads',
+  'brake-repairs',
   'general-repairs',
   'clutch-replacement',
 ].map((slug, index) => [slug, index]));
-const orderedServices = [...services].sort((a, b) => (
+const orderedServices = [...publicServices].sort((a, b) => (
   (serviceCardOrder.get(a.slug) ?? serviceCardOrder.size) - (serviceCardOrder.get(b.slug) ?? serviceCardOrder.size)
 ));
 const partsSuppliers = [
@@ -97,6 +93,17 @@ function ServiceArtwork({ service, loading }) {
   );
 }
 
+function BrakeJobList({ request }) {
+  return <ul className="dc-brake-jobs" role="list" aria-label="Brake repair options">
+    {brakeJobs.map(job => <li key={job.slug}>
+      <button type="button" aria-haspopup="dialog" onClick={() => request(job.title)}>
+        <span>{job.title}</span>
+        <strong>{job.price}</strong>
+      </button>
+    </li>)}
+  </ul>;
+}
+
 function ServiceDialog({ service, close, request }) {
   const jobs = jobsForService(service.slug);
   return (
@@ -109,11 +116,11 @@ function ServiceDialog({ service, close, request }) {
         {jobs.length > 0 && (
           <div className="dc-service-jobs">
             <h3>Choose a job</h3>
-            <ul role="list">
+            {service.slug === 'brake-repairs' ? <BrakeJobList request={request} /> : <ul role="list">
               {jobs.map(job => <li key={job}>
                 <button type="button" className="dc-btn dc-outline" onClick={() => request(job)}>{job}</button>
               </li>)}
-            </ul>
+            </ul>}
           </div>
         )}
         <ul className="dc-service-dialog-inclusions">
@@ -155,6 +162,7 @@ export default function CustomerWebsite({ serviceSlug }) {
         <section className="dc-service-hero dc-container">
           <Link href={`${home}#services`} className="dc-back"><ArrowLeft size={16} />All services</Link>
           <div className="dc-service-hero-grid"><div><Eyebrow>{selected.tag} / CHELTENHAM</Eyebrow><h1>{selected.title}<span>With care, by DC.</span></h1><ServicePrice service={selected} /><p>{selected.intro}</p><button className="dc-btn dc-primary" onClick={() => openRequest(selected.slug)}><Icon name={selected.icon} size={18} />{selected.action}</button></div><ServiceArtwork service={selected} /></div>
+          {selected.slug === 'brake-repairs' && <BrakeJobList request={job => openRequest(selected.slug, { job })} />}
         </section>
         <section className="dc-container dc-service-details" data-reveal><div><Eyebrow>MADE STRAIGHTFORWARD</Eyebrow><h2>A clear next step.<br />A car in good hands.</h2></div><div>{selected.includes.map((item, i) => <div className="dc-inclusion" key={item}><Check size={20} /><h3>{item}</h3><Check size={20} /></div>)}</div></section>
       </> : <>
@@ -196,6 +204,7 @@ export default function CustomerWebsite({ serviceSlug }) {
                 </h3>
                 <ServicePrice service={service} />
                 <p>{service.summary}</p>
+                {service.slug === 'brake-repairs' && <BrakeJobList request={job => openRequest(service.slug, { job })} />}
                 <button
                   type="button"
                   className="dc-btn dc-outline dc-service-card-action"
