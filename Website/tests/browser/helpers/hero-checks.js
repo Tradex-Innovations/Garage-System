@@ -22,7 +22,10 @@ export function addHeroChecks(test, expect, base = '') {
     await page.locator('#services').scrollIntoViewIfNeeded();
     await expect(page.locator('.dc-home-chrome')).toHaveClass(/dc-home-chrome-solid/);
     await expect.poll(() => video.evaluate(v => v.paused)).toBe(true);
-    await expect(page.locator('.dc-services h3')).toHaveText(['MOT testing', 'Full service', 'Major service', 'MOT + service package', 'Diagnostic check', 'Clutch replacement', 'General repairs']);
+    await expect(page.locator('.dc-services h3')).toHaveText([
+      'MOT + service package', 'MOT testing', 'Pre-MOT check', 'Full service', 'Major service',
+      'Diagnostic check', 'Winter health check', 'Brake repairs', 'General repairs', 'Clutch replacement',
+    ]);
     await expect(page.locator('#customise, .dc-sales')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(errors).toEqual([]);

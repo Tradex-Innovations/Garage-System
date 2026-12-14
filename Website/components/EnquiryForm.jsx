@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { CalendarDays, Check, CheckCheck, ChevronLeft, LoaderCircle, Mail, Phone, Send, ShieldCheck, Upload } from 'lucide-react';
-import { jobsForService, services } from '../lib/services';
+import { jobsForService, pricingForService, publicServices, services } from '../lib/services';
 import PreferredVisit from './PreferredVisit';
 import { staticHosting, withBasePath } from '../lib/hosting';
 import { emailDraft } from '../lib/email-draft.mjs';
@@ -11,9 +11,10 @@ import EmailDraft from './EmailDraft';
 import ServicePrice from './ServicePrice';
 
 export default function EnquiryForm({ initialService = 'full-service', initialJob = '', initialRegistration = '', initialDetails = '', readBookingQuery = false }) {
+  const initialOption = services.find(service => service.slug === initialService);
   const [step, setStep] = useState(1);
-  const [slug, setSlug] = useState(initialService);
-  const [form, setForm] = useState({ job: initialJob, registration: initialRegistration, vehicle: '', details: initialDetails, name: '', email: '', phone: '', privacy: false, website: '' });
+  const [slug, setSlug] = useState(initialOption?.parentSlug || initialService);
+  const [form, setForm] = useState({ job: initialOption?.parentSlug ? initialOption.title : initialJob, registration: initialRegistration, vehicle: '', details: initialDetails, name: '', email: '', phone: '', privacy: false, website: '' });
   const [visit, setVisit] = useState(false);
   const [preferred, setPreferred] = useState({ date: '', time: '' });
   const [photos, setPhotos] = useState([]);
@@ -23,7 +24,7 @@ export default function EnquiryForm({ initialService = 'full-service', initialJo
   const [receipt, setReceipt] = useState(null);
   const [draft, setDraft] = useState(null);
   const submitting = useRef(false);
-  const service = services.find(s => s.slug === slug) || services[1];
+  const service = publicServices.find(s => s.slug === slug) || publicServices[1];
   const jobs = jobsForService(service.slug);
   const quote = Boolean(service.requiresDetails);
   const update = (key, value) => setForm(old => ({ ...old, [key]: value }));
@@ -38,7 +39,11 @@ export default function EnquiryForm({ initialService = 'full-service', initialJo
     if (!staticHosting) refreshToken().catch(() => {});
     if (readBookingQuery) {
       const params = new URLSearchParams(window.location.search);
-      if (services.some(s => s.slug === params.get('service'))) setSlug(params.get('service'));
+      const requestedService = services.find(service => service.slug === params.get('service'));
+      if (requestedService) {
+        setSlug(requestedService.parentSlug || requestedService.slug);
+        update('job', requestedService.parentSlug ? requestedService.title : '');
+      }
       const registration = (params.get('registration') || '').replace(/[^A-Za-z0-9 ]/g, '').slice(0, 10);
       if (registration) update('registration', registration);
     }
@@ -80,14 +85,14 @@ export default function EnquiryForm({ initialService = 'full-service', initialJo
       <label>How can we help?<select name="service" value={slug} onChange={event => {
         setSlug(event.target.value);
         update('job', '');
-      }}>{services.map(s => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label>
-      <ServicePrice service={service} />
+      }}>{publicServices.map(s => <option key={s.slug} value={s.slug}>{s.title}</option>)}</select></label>
       {jobs.length > 0 && <label>Specific job (optional)
         <select name="job" value={form.job} onChange={event => update('job', event.target.value)}>
           <option value="">Not sure or another job</option>
           {jobs.map(job => <option key={job} value={job}>{job}</option>)}
         </select>
       </label>}
+      <ServicePrice service={pricingForService(service, form.job)} />
       <div className="dc-form-grid"><label>Vehicle registration<input name="registration" required pattern="[A-Za-z0-9 ]{2,10}" maxLength={10} autoCapitalize="characters" spellCheck={false} placeholder="AB12 CDE" value={form.registration} onChange={e => update('registration', e.target.value.toUpperCase())} /></label><label>Make & model<input name="vehicle" required maxLength={100} placeholder="e.g. Volkswagen Golf" value={form.vehicle} onChange={e => update('vehicle', e.target.value)} /></label></div>
       <label className="dc-checkbox"><input type="checkbox" checked={visit} onChange={e => setVisit(e.target.checked)} /><span>I have a preferred date and time.</span></label>
       {visit && <PreferredVisit value={preferred} onChange={setPreferred} />}

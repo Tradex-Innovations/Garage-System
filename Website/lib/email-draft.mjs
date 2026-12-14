@@ -1,9 +1,12 @@
+import { pricingForService } from './services.js';
+
 export function emailDraft({ form, service, visit, preferred }, recipient = 'info@dcmotorsltd.co.uk') {
   const subject = `Website enquiry: ${service.title} - ${form.registration.toUpperCase()}`;
+  const pricing = pricingForService(service, form.job);
   const body = [
     'Hello DC Motors,', '', `Service: ${service.title}`,
-    ...(service.price ? [`Website price: ${service.price}`] : []),
-    ...(service.priceNote ? [`Pricing information: ${service.priceNote}`] : []),
+    ...(pricing.price ? [`Website price: ${pricing.price}`] : []),
+    ...(pricing.priceNote ? [`Pricing information: ${pricing.priceNote}`] : []),
     ...(form.job ? [`Specific job: ${form.job}`] : []),
     `Name: ${form.name}`, `Email: ${form.email}`,
     `Phone: ${form.phone}`, `Registration: ${form.registration.toUpperCase()}`, `Vehicle: ${form.vehicle}`,
