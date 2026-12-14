@@ -8,7 +8,11 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }) {
   const { slug } = await params; const service = services.find(s => s.slug === slug);
   if (!service) return {};
-  return { title: service.title, description: service.intro, alternates: { canonical: siteUrl(`/services/${slug}/`) } };
+  return {
+    title: service.searchTitle ? { absolute: `${service.searchTitle} in Cheltenham | DC Motors` } : service.title,
+    description: service.intro,
+    alternates: { canonical: siteUrl(`/services/${slug}/`) },
+  };
 }
 export default async function ServicePage({ params }) {
   const { slug } = await params;

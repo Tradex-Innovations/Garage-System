@@ -15,8 +15,8 @@ const figtree = localFont({
 export function generateMetadata() {
   return {
     metadataBase: new URL(siteOrigin()),
-    title: { default: 'DC Motors | MOT, Servicing & Repairs in Cheltenham', template: '%s | DC Motors Cheltenham' },
-    description: 'MOT testing, full and major servicing, MOT + service packages, diagnostic checks, clutch replacement and general repairs in Cheltenham. Contact DC Motors.',
+    title: { default: 'MOT, Car Servicing & Repairs in Cheltenham | DC Motors', template: '%s | DC Motors Cheltenham' },
+    description: 'DC Motors is a garage in Cheltenham offering MOT testing, full and major car servicing, combined MOT and service bookings, and repairs at Neptune Business Park.',
     robots: { index: indexable(), follow: indexable() },
     openGraph: { type: 'website', locale: 'en_GB', siteName: 'DC Motors Ltd', images: [{ url: siteUrl('/website/hero-poster.jpg'), width: 1280, height: 720, alt: 'DC Motors automotive care in Cheltenham' }] },
     twitter: { card: 'summary_large_image' },

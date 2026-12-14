@@ -1,11 +1,7 @@
 import CustomerWebsite from '../components/CustomerWebsite';
 import { siteUrl, site } from '../lib/site';
-
-import { services } from '../lib/services';
-import { christmasHours } from '../lib/dates.mjs';
-
 import { publicServices } from '../lib/services';
-
+import { christmasHours } from '../lib/dates.mjs';
 
 export const metadata = { alternates: { canonical: siteUrl('/') } };
 export default function HomePage() {
@@ -22,8 +18,6 @@ export default function HomePage() {
       '@type': 'OpeningHoursSpecification', validFrom: date, validThrough: date,
       opens: hours?.opens ?? '00:00', closes: hours?.closes ?? '00:00',
     })),
-    hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Workshop services', itemListElement: services.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, url: siteUrl(`/services/${s.slug}/`) } })) },
-
     hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Workshop services', itemListElement: publicServices.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title, url: siteUrl(`/services/${s.slug}/`) } })) },
 
   };
