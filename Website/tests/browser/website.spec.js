@@ -15,7 +15,7 @@ test('homepage and all customer routes work without the admin demonstration', as
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Your car.');
   await expect(page.getByRole('link', { name: /Workshop demo/ })).toHaveCount(0);
-  await expect(page.locator('.dc-services > article')).toHaveCount(14);
+  await expect(page.locator('.dc-services > article')).toHaveCount(10);
   for (const { slug } of services) {
     await page.goto(`/services/${slug}/`);
     await expect(page.locator('h1')).toBeVisible();
@@ -33,12 +33,7 @@ test('new service cards keep their prices and selections through the enquiry flo
   await page.goto('/#services');
   for (const [title, slug, price] of [
     ['Pre-MOT check', 'pre-mot', '£50.00'],
-    ['Brake fluid replacement', 'brake-fluid-replacement', '£85.00'],
     ['Winter health check', 'winter-health-check', '£50.00'],
-    ['Front brakes (discs & pads)', 'front-brakes-discs-pads', 'From £195.60'],
-    ['Front brakes (pads)', 'front-brake-pads', 'From £106.80'],
-    ['Rear brakes (discs & pads)', 'rear-brakes-discs-pads', 'From £286.41'],
-    ['Rear brakes (pads)', 'rear-brake-pads', 'From £106.80'],
   ]) {
     const card = page.locator('.dc-service-card').filter({ has: page.getByRole('heading', { name: title, exact: true }) });
     await expect(card.locator('.dc-service-price')).toHaveText(price);
@@ -52,6 +47,33 @@ test('new service cards keep their prices and selections through the enquiry flo
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await enquiry.getByRole('button', { name: 'Close enquiry' }).click();
   }
+
+  const brakes = page.locator('.dc-service-card').filter({ has: page.getByRole('heading', { name: 'Brake repairs', exact: true }) });
+  const enquiry = page.getByRole('dialog', { name: 'How can we help?', exact: true });
+  for (const [job, price] of [
+    ['Brake fluid replacement', '£85.00'],
+    ['Front brakes (discs & pads)', 'From £195.60'],
+    ['Front brakes (pads)', 'From £106.80'],
+    ['Rear brakes (discs & pads)', 'From £286.41'],
+    ['Rear brakes (pads)', 'From £106.80'],
+  ]) {
+    await brakes.getByRole('button', { name: `${job} ${price}`, exact: true }).click();
+    await expect(enquiry.getByLabel('How can we help?')).toHaveValue('brake-repairs');
+    await expect(enquiry.getByLabel('Specific job (optional)')).toHaveValue(job);
+    await expect(enquiry.locator('.dc-service-price')).toHaveText(price);
+    await enquiry.getByRole('button', { name: 'Close enquiry' }).click();
+  }
+  await brakes.getByRole('link', { name: 'Brake repairs', exact: true }).click();
+  const brakePreview = page.getByRole('dialog', { name: 'Brake repairs', exact: true });
+  await expect(brakePreview.getByRole('list', { name: 'Brake repair options' }).getByRole('button')).toHaveCount(5);
+  await brakePreview.getByRole('button', { name: 'Rear brakes (discs & pads) From £286.41', exact: true }).click();
+  await expect(enquiry.getByLabel('Specific job (optional)')).toHaveValue('Rear brakes (discs & pads)');
+
+  await page.goto('/book/?service=rear-brake-pads');
+  await expect(page.getByLabel('How can we help?')).toHaveValue('brake-repairs');
+  await expect(page.getByLabel('Specific job (optional)')).toHaveValue('Rear brakes (pads)');
+  await expect(page.locator('.dc-service-price')).toHaveText('From £106.80');
+
   await page.goto('/book/?service=general-repairs');
   await expect(page.locator('.dc-service-price-note')).toContainText('£83/hour');
   await page.getByLabel('How can we help?').selectOption('mot');

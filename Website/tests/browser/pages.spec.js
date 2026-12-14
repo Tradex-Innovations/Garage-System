@@ -13,7 +13,7 @@ const base = '/Garage-System';
 test('The service title opens the matching artwork and passes the service to the enquiry', async ({ page }) => {
   await page.goto(`${base}/#services`);
   const cards = page.locator('#services .dc-service-card');
-  await expect(cards).toHaveCount(14);
+  await expect(cards).toHaveCount(10);
 
   for (const card of await cards.all()) {
     const title = await card.getByRole('heading').innerText();

@@ -5,11 +5,18 @@ const serviceJobs = {
   'mot-service-package': ['MOT + full service', 'MOT + major service'],
   'diagnostic-check': ['Warning light', 'Car won’t start', 'Electrical fault'],
   'clutch-replacement': ['Clutch assessment', 'Clutch replacement', 'Flywheel check'],
-  'general-repairs': ['Brakes', 'Steering and suspension', 'Exhaust', 'Timing belt or chain'],
+  'general-repairs': ['Steering and suspension', 'Exhaust', 'Timing belt or chain'],
 };
 
 export function jobsForService(slug) {
+  if (slug === 'brake-repairs') return brakeJobs.map(job => job.title);
   return Object.hasOwn(serviceJobs, slug) ? serviceJobs[slug] : [];
+}
+
+export function pricingForService(service, job) {
+  return service?.slug === 'brake-repairs'
+    ? brakeJobs.find(item => item.title === job) || service
+    : service;
 }
 
 export const services = [
@@ -27,9 +34,19 @@ export const services = [
     intro: 'Arrange a pre-MOT check before your test. We will discuss the findings and any recommended repairs with you. The MOT test is a separate service.',
     includes: ['A check before your MOT', 'Findings explained by the workshop', 'Any repairs quoted separately'],
     type: 'MOT booking', service: 'Pre-MOT check', action: 'Request a pre-MOT check',
-    image: 'services/mot-illustration.webp',
+    image: 'services/pre-mot-illustration.webp',
   },
   {
+    slug: 'brake-repairs', title: 'Brake repairs', short: 'Brake repairs',
+    icon: 'CircleDot', tag: 'BRAKING CARE',
+    summary: 'Front and rear brake pads and discs, plus brake fluid replacement.',
+    intro: 'Choose the brake work you need, or tell us what you’ve noticed. We’ll confirm the work and price for your vehicle.',
+    includes: ['Brake parts and fluid checked against your vehicle’s specification', 'Work and price agreed before repairs begin'],
+    type: 'Repair estimate', service: 'Brake repairs', action: 'Ask about brake repairs',
+    image: 'services/brake-repairs-illustration.webp',
+  },
+  {
+    parentSlug: 'brake-repairs',
     slug: 'brake-fluid-replacement', title: 'Brake fluid replacement', price: '£85.00', short: 'Brake fluid',
     icon: 'Droplets', tag: 'BRAKING CARE',
     summary: 'Arrange a brake-fluid change suited to your vehicle’s maintenance schedule.',
@@ -45,7 +62,7 @@ export const services = [
     intro: 'Book a winter health check and discuss any concerns before colder weather arrives. The team will explain the findings and quote for any additional work.',
     includes: ['A winter vehicle health check', 'Findings and recommendations explained', 'Additional work quoted separately'],
     type: 'Service booking', service: 'Winter health check', action: 'Request a winter check',
-    image: 'services/major-service-illustration.webp',
+    image: 'services/winter-health-check-illustration.webp',
   },
   ...[
     ['front-brakes-discs-pads', 'Front brakes (discs & pads)', '£195.60', 'Front discs & pads', 'front brake discs and pads'],
@@ -53,6 +70,7 @@ export const services = [
     ['rear-brakes-discs-pads', 'Rear brakes (discs & pads)', '£286.41', 'Rear discs & pads', 'rear brake discs and pads'],
     ['rear-brake-pads', 'Rear brakes (pads)', '£106.80', 'Rear pads', 'rear brake pads'],
   ].map(([slug, title, price, short, work]) => ({
+    parentSlug: 'brake-repairs',
     slug, title, price: `From ${price}`, priceNote: 'Final price confirmed for your vehicle.', short,
     icon: 'CircleDot', tag: 'BRAKE REPLACEMENT',
     summary: `Request replacement ${work}, with a quote for your vehicle.`,
@@ -62,3 +80,6 @@ export const services = [
     image: 'services/general-repairs-illustration.webp',
   })),
 ];
+
+export const publicServices = services.filter(service => !service.parentSlug);
+export const brakeJobs = services.filter(service => service.parentSlug === 'brake-repairs');

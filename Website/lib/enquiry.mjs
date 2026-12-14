@@ -1,5 +1,5 @@
 import { createHmac, randomBytes, timingSafeEqual, randomUUID } from 'node:crypto';
-import { jobsForService, services } from './services.js';
+import { jobsForService, pricingForService, services } from './services.js';
 import { preferredTimes, ukToday } from './dates.mjs';
 import { PublicError } from './http.mjs';
 
@@ -39,7 +39,8 @@ export function validateEnquiry(form, now = new Date()) {
   const service = services.find(s => s.slug === slug);
   if (!service) throw new PublicError('Choose one of the listed services.');
   const job = field(form, 'job', 70);
-  if (job && !jobsForService(slug).includes(job)) throw new PublicError('Choose a job listed for the selected service.');
+  const legacyBrakeJob = slug === 'general-repairs' && job === 'Brakes';
+  if (job && !legacyBrakeJob && !jobsForService(slug).includes(job)) throw new PublicError('Choose a job listed for the selected service.');
   const name = field(form, 'name', 100, { required: true });
   const email = field(form, 'email', 150, { required: true });
   if (!/^[^\s@<>(),;:\\]+@[^\s@<>(),;:\\]+\.[^\s@<>(),;:\\]+$/.test(email)) throw new PublicError('Enter a valid email address.');
@@ -76,10 +77,11 @@ export async function validateAttachments(files) {
 const escapeHtml = value => String(value || 'Not supplied').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export function enquiryMessage(enquiry, reference, attachments = []) {
   const service = services.find(item => item.slug === enquiry.slug);
+  const pricing = pricingForService(service, enquiry.job);
   const rows = [
     ['Reference', reference], ['Service', enquiry.service],
-    ...(service?.price ? [['Website price', service.price]] : []),
-    ...(service?.priceNote ? [['Pricing information', service.priceNote]] : []),
+    ...(pricing?.price ? [['Website price', pricing.price]] : []),
+    ...(pricing?.priceNote ? [['Pricing information', pricing.priceNote]] : []),
     ...(enquiry.job ? [['Specific job', enquiry.job]] : []),
     ['Name', enquiry.name], ['Email', enquiry.email],
     ['Phone', enquiry.phone], ['Registration', enquiry.registration], ['Vehicle', enquiry.vehicle],
