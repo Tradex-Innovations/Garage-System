@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { issueFormToken, verifyFormToken, validateEnquiry, validateAttachments, enquiryMessage, submitOnce } from '../lib/enquiry.mjs';
-import { ukToday, preferredTimes, isOpenDate } from '../lib/dates.mjs';
+import { ukToday, preferredTimes, isOpenDate, isChristmasSeason } from '../lib/dates.mjs';
 import { assertSameOrigin, limitedBody, rateLimit } from '../lib/http.mjs';
 import { createEmailSender } from '../lib/mail.mjs';
 
@@ -24,6 +24,29 @@ test('UK dates and opening times observe UK time, Sundays, Saturday closing and 
   assert.equal(preferredTimes('2026-12-01', now).length, 0);
   assert.equal(preferredTimes('2027-12-01', now).length, 0);
   assert.equal(preferredTimes('2026-12-02', now)[0], '11:30');
+});
+
+test('Christmas closures and early closing apply to the calendar and to submitted enquiries', () => {
+  for (const date of ['2026-12-26', '2026-12-27']) {
+    assert.deepEqual(preferredTimes(date, now), []);
+    const form = valid(); form.set('date', date); form.set('time', '10:00');
+    assert.throws(() => validateEnquiry(form, now), /during workshop hours/);
+  }
+  for (const date of ['2026-12-31', '2027-01-01']) {
+    const times = preferredTimes(date, now);
+    assert.equal(times[0], '09:00');
+    assert.equal(times.at(-1), '15:30');
+    const form = valid(); form.set('date', date); form.set('time', '15:30');
+    assert.equal(validateEnquiry(form, now).time, '15:30');
+    form.set('time', '16:00');
+    assert.throws(() => validateEnquiry(form, now), /during workshop hours/);
+  }
+  assert.equal(preferredTimes('2026-12-24', now).at(-1), '17:30');
+  assert.equal(preferredTimes('2027-01-02', now).at(-1), '14:30');
+  assert.equal(isChristmasSeason(new Date('2026-12-08T23:59:59Z')), false);
+  assert.equal(isChristmasSeason(new Date('2026-12-09T00:00:00Z')), true);
+  assert.equal(isChristmasSeason(new Date('2027-01-01T23:59:59Z')), true);
+  assert.equal(isChristmasSeason(new Date('2027-01-02T00:00:00Z')), false);
 });
 
 test('signed enquiry tokens reject tampering, premature sends and expired forms', () => {

@@ -70,6 +70,171 @@
 }
 @media(max-width:380px){.dc-video-hero .dc-explore{left:15px}}
 
+.dc-christmas-trigger {
+  position: absolute;
+  z-index: 2;
+  bottom: 40px;
+  left: calc(max(56px, (100% - 1320px) / 2) + 62px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid #ffdf9280;
+  border-radius: 999px;
+  background: #14362f;
+  color: #fff7e4;
+  font-weight: 650 !important;
+}
+
+.dc-christmas-trigger svg { color: #f9db88; }
+.dc-christmas-trigger:hover { background: #254b40; }
+
+.dc-christmas-frost,
+.dc-christmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.dc-christmas-frost {
+  background:
+    radial-gradient(ellipse at top left, #e3f8ff70, transparent 24%),
+    radial-gradient(ellipse at top right, #e3f8ff65, transparent 23%),
+    radial-gradient(ellipse at bottom left, #d0f1ff75, transparent 21%),
+    radial-gradient(ellipse at bottom right, #d0f1ff60, transparent 20%);
+  box-shadow: inset 0 0 18px #e7faff35;
+}
+
+.dc-christmas-snow span {
+  position: absolute;
+  top: -8px;
+  left: var(--flake-x);
+  width: var(--flake-size);
+  height: var(--flake-size);
+  border-radius: 50%;
+  background: #f8fdff;
+  box-shadow: 0 0 5px #b8e7ff, 0 0 1px 1px #31567324;
+  opacity: 0;
+  animation: dc-christmas-fall var(--flake-duration) var(--flake-delay) linear infinite;
+}
+
+@keyframes dc-christmas-fall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0); }
+  18%, 87% { opacity: .65; }
+  100% { opacity: 0; transform: translate3d(var(--flake-drift), calc(100dvh + 12px), 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dc-christmas-snow { display: none; }
+}
+
+.dc-christmas-dialog .dc-dialog-inner { padding: 0; }
+
+.dc-christmas-dialog .dc-dialog-close {
+  width: 44px;
+  height: 44px;
+}
+
+.dc-christmas-heading {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 34px 68px 28px 26px;
+  background: #14362f;
+  color: #fff7e4;
+  border-bottom: 3px solid #e5c57d;
+}
+
+.dc-christmas-heading svg { flex-shrink: 0; color: #f9db88; }
+.dc-christmas-dialog .dc-christmas-heading h2 { margin: 0; }
+.dc-christmas-dialog-content { padding: 24px 26px 26px; }
+
+.dc-christmas-hours { margin: 0; }
+
+.dc-christmas-hours > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 16px;
+  padding: 8px 0;
+}
+
+.dc-christmas-hours dd {
+  margin: 0;
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.dc-christmas-dialog .dc-christmas-hours > div { border-bottom: 1px solid var(--dc-line); }
+.dc-christmas-dialog .dc-christmas-closed { color: #a23435; }
+.dc-christmas-dialog-content > p { margin: 10px 0 18px; }
+
+.dc-christmas-music-float {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 35;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #e5c57d99;
+  border-radius: 50%;
+  background: #14362f;
+  color: #fff7e4;
+  cursor: pointer;
+  box-shadow: 0 3px 10px #0c202d30;
+}
+
+.dc-christmas-music-float:hover { background: #254b40; }
+.dc-christmas-music-float:focus-visible { outline: 3px solid #44bce9; outline-offset: 3px; }
+
+.dc-christmas-inline {
+  max-width: 330px;
+  margin: 16px 0;
+  padding: 12px 16px;
+  border: 1px solid #d6e7de;
+  border-radius: 9px;
+  background: #f0f7f2;
+  color: #14362f;
+  font-size: 14px;
+}
+
+.dc-christmas-inline h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 4px;
+  font-size: 15px;
+  letter-spacing: 0;
+}
+
+.dc-christmas-inline .dc-christmas-hours > div { padding: 2px 0; }
+
+@media (max-width: 700px) {
+  .dc-christmas-music-float {
+    right: max(10px, env(safe-area-inset-right));
+    bottom: calc(86px + env(safe-area-inset-bottom));
+  }
+  .dc-video-hero .dc-christmas-trigger {
+    left: 82px;
+    bottom: calc(94px + env(safe-area-inset-bottom));
+  }
+  .dc-christmas-heading { padding: 24px 60px 20px 18px; gap: 10px; }
+  .dc-christmas-dialog .dc-christmas-heading h2 { font-size: clamp(22px, 6vw, 30px); }
+  .dc-christmas-dialog-content { padding: 16px 18px 18px; }
+  .dc-christmas-hours > div { flex-wrap: wrap; column-gap: 8px; }
+}
+
+@media (max-width: 380px) {
+  .dc-christmas-dialog .dc-christmas-hours { font-size: 14px; }
+}
+
 .dc-services-section {
   max-width: 1200px;
 }

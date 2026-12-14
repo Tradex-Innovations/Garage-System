@@ -3,6 +3,7 @@ import './globals.css';
 import './website.css';
 import { siteOrigin, siteUrl, indexable } from '../lib/site';
 import { withBasePath } from '../lib/hosting';
+import ChristmasExperience from '../components/ChristmasExperience';
 
 const figtree = localFont({
   src: './fonts/Figtree.woff2',
@@ -27,7 +28,7 @@ export const viewport = { width: 'device-width', initialScale: 1, themeColor: '#
 export default function RootLayout({ children }) {
   return (
     <html lang="en-GB" className={figtree.className}>
-      <body>{children}</body>
+      <body><ChristmasExperience>{children}</ChristmasExperience></body>
     </html>
   );
 }
