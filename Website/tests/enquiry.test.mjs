@@ -27,7 +27,7 @@ test('UK dates and opening times observe UK time, Sundays, Saturday closing and 
 });
 
 test('Christmas closures and early closing apply to the calendar and to submitted enquiries', () => {
-  for (const date of ['2026-12-26', '2026-12-27']) {
+  for (const date of ['2026-12-25', '2026-12-26', '2026-12-27']) {
     assert.deepEqual(preferredTimes(date, now), []);
     const form = valid(); form.set('date', date); form.set('time', '10:00');
     assert.throws(() => validateEnquiry(form, now), /during workshop hours/);

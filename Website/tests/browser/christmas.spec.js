@@ -6,8 +6,8 @@ test('Christmas hours open once, can be reopened, and appear on the contact page
   const dialog = page.getByRole('dialog', { name: 'Christmas opening hours' });
   const trigger = page.getByRole('button', { name: 'Christmas hours', exact: true });
   await expect(dialog).toBeVisible();
-  await expect(dialog.locator('dd')).toHaveText(['Closed', 'Closed', '09:00–16:00', '09:00–16:00']);
-  await expect(dialog.locator('time')).toHaveText(['26 December 2026', '27 December 2026', '31 December 2026', '1 January 2027']);
+  await expect(dialog.locator('dd')).toHaveText(['Closed', 'Closed', 'Closed', '09:00–16:00', '09:00–16:00']);
+  await expect(dialog.locator('time')).toHaveText(['25 December 2026', '26 December 2026', '27 December 2026', '31 December 2026', '1 January 2027']);
   await dialog.getByRole('button', { name: 'Got it' }).click();
   await expect(dialog).toHaveCount(0);
   await expect(trigger).toBeFocused();
@@ -24,6 +24,7 @@ test('Christmas hours open once, can be reopened, and appear on the contact page
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await page.goto('/contact/');
+  await expect(page.locator('main .dc-christmas-inline')).toContainText('25 December 2026');
   await expect(page.locator('main .dc-christmas-inline')).toContainText('1 January 2027');
   await expect(page.locator('.dc-christmas-frost')).toBeVisible();
 });
@@ -65,6 +66,7 @@ test('the preference picker follows Christmas hours and the notice expires after
   await page.clock.setFixedTime(new Date('2026-12-16T10:00:00Z'));
   await page.goto('/book/');
   await page.getByRole('checkbox', { name: 'I have a preferred date and time.' }).check();
+  await expect(page.getByRole('button', { name: '25 December 2026', exact: true })).toBeDisabled();
   await expect(page.getByRole('button', { name: '26 December 2026', exact: true })).toBeDisabled();
   await expect(page.getByRole('button', { name: '27 December 2026', exact: true })).toBeDisabled();
   await page.getByRole('button', { name: '31 December 2026', exact: true }).click();

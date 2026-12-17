@@ -1,4 +1,5 @@
 export const christmasHours = {
+  '2026-12-25': null,
   '2026-12-26': null,
   '2026-12-27': null,
   '2026-12-31': { opens: '09:00', closes: '16:00' },
