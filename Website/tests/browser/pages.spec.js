@@ -10,16 +10,46 @@ test.beforeEach(async ({ page }) => {
 });
 
 const base = '/Garage-System';
-test('The service title opens the matching artwork and passes the service to the enquiry', async ({ page }) => {
+test('MOT and servicing cards open their pages and booking buttons open enquiries', async ({ page }) => {
+  await page.goto(`${base}/#services`);
+  const enquiry = page.getByRole('dialog', { name: 'How can we help?' });
+
+  for (const [slug, title, booking] of [
+    ['mot', 'MOT testing', 'Request an MOT'],
+    ['full-service', 'Full service', 'Ask for a full service price'],
+    ['mot-service-package', 'MOT + service package', 'Request MOT + service'],
+  ]) {
+    const card = page.locator('#services .dc-service-card').filter({
+      has: page.getByRole('heading', { name: title, exact: true }),
+    });
+    await card.getByRole('button', { name: booking, exact: true }).click();
+    await expect(enquiry.getByLabel('How can we help?')).toHaveValue(slug);
+    await expect(page).toHaveURL(`${base}/#services`);
+    await enquiry.getByRole('button', { name: 'Close enquiry' }).click();
+
+    const titleLink = card.getByRole('link', { name: title, exact: true });
+    await expect(titleLink).not.toHaveAttribute('aria-haspopup', 'dialog');
+    await titleLink.click();
+    await expect(page).toHaveURL(`${base}/services/${slug}/`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.getByRole('link', { name: 'All services', exact: true }).click();
+    await expect(page).toHaveURL(`${base}/#services`);
+  }
+});
+
+test('Service previews show the matching artwork and pass the service to the enquiry', async ({ page }) => {
   await page.goto(`${base}/#services`);
   const cards = page.locator('#services .dc-service-card');
   await expect(cards).toHaveCount(10);
 
-  for (const card of await cards.all()) {
+  const previewCards = cards.filter({ has: page.locator('a[aria-haspopup="dialog"]') });
+  await expect(previewCards).toHaveCount(7);
+  for (const card of await previewCards.all()) {
     const title = await card.getByRole('heading').innerText();
     const titleLink = card.getByRole('link', { name: title, exact: true });
     await titleLink.focus();
-    await titleLink.click();
+    await titleLink.press('Enter');
 
     const preview = page.getByRole('dialog', { name: title, exact: true });
     await expect(preview).toBeVisible();

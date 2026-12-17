@@ -17,6 +17,7 @@ import { withBasePath } from '../lib/hosting';
 
 const icons = { ClipboardCheck, Gauge, Wrench, Settings2, CalendarCheck, ScanLine, Cog, Droplets, Snowflake, CircleDot };
 const featuredServiceSlug = 'mot-service-package';
+const homepageServiceLinks = new Set(['mot', 'full-service', featuredServiceSlug]);
 const serviceCardOrder = new Map([
   featuredServiceSlug,
   'mot',
@@ -223,45 +224,48 @@ export default function CustomerWebsite({ serviceSlug }) {
       <section id="services" className="dc-section dc-container dc-services-section">
         <div className="dc-section-heading" data-reveal><div><h2>{selected ? 'More ways to care for your car.' : <>Whatever your car needs.<br /><span>We’re here for it.</span></>}</h2></div></div>
         <div className="dc-services">
-          {orderedServices.filter(service => service.slug !== selected?.slug).map((service, index) => (
-            <article
-              className={`dc-service-card${!selected && service.slug === featuredServiceSlug ? ' dc-featured-service' : ''}`}
-              key={service.slug}
-              data-reveal
-              style={{ '--delay': `${selected ? (index % 3) * 75 : index === 0 ? 0 : 130 + ((index - 1) % 3) * 75}ms` }}
-            >
-              <div className="dc-service-card-artwork">
-                <ServiceArtwork service={service} loading="lazy" />
-              </div>
-              <div className="dc-service-card-content">
-                <h3>
-                  <Link
-                    href={`${home}services/${service.slug}/`}
-                    className="dc-service-card-title"
+          {orderedServices.filter(service => service.slug !== selected?.slug).map((service, index) => {
+            const opensPreview = Boolean(selected) || !homepageServiceLinks.has(service.slug);
+            return (
+              <article
+                className={`dc-service-card${!selected && service.slug === featuredServiceSlug ? ' dc-featured-service' : ''}`}
+                key={service.slug}
+                data-reveal
+                style={{ '--delay': `${selected ? (index % 3) * 75 : index === 0 ? 0 : 130 + ((index - 1) % 3) * 75}ms` }}
+              >
+                <div className="dc-service-card-artwork">
+                  <ServiceArtwork service={service} loading="lazy" />
+                </div>
+                <div className="dc-service-card-content">
+                  <h3>
+                    <Link
+                      href={`${home}services/${service.slug}/`}
+                      className="dc-service-card-title"
+                      aria-haspopup={opensPreview ? 'dialog' : undefined}
+                      prefetch={false}
+                      onNavigate={opensPreview ? event => {
+                        event.preventDefault();
+                        setModal({ kind: 'service', service });
+                      } : undefined}
+                    >
+                      {service.title}
+                    </Link>
+                  </h3>
+                  <ServicePrice service={service} />
+                  <p>{service.summary}</p>
+                  {service.slug === 'brake-repairs' && <BrakeJobList request={job => openRequest(service.slug, { job })} />}
+                  <button
+                    type="button"
+                    className="dc-btn dc-outline dc-service-card-action"
                     aria-haspopup="dialog"
-                    prefetch={false}
-                    onNavigate={event => {
-                      event.preventDefault();
-                      setModal({ kind: 'service', service });
-                    }}
+                    onClick={() => openRequest(service.slug, { details: service.priceAction && 'Please let me know the price for this service.' })}
                   >
-                    {service.title}
-                  </Link>
-                </h3>
-                <ServicePrice service={service} />
-                <p>{service.summary}</p>
-                {service.slug === 'brake-repairs' && <BrakeJobList request={job => openRequest(service.slug, { job })} />}
-                <button
-                  type="button"
-                  className="dc-btn dc-outline dc-service-card-action"
-                  aria-haspopup="dialog"
-                  onClick={() => openRequest(service.slug, { details: service.priceAction && 'Please let me know the price for this service.' })}
-                >
-                  <Icon name={service.icon} size={18} />{service.priceAction || service.action}
-                </button>
-              </div>
-            </article>
-          ))}
+                    <Icon name={service.icon} size={18} />{service.priceAction || service.action}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </section>
 
