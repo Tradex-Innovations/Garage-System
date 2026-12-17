@@ -7,7 +7,7 @@ import { site } from '../lib/site';
 import { withBasePath } from '../lib/hosting';
 import { ChristmasHours } from './ChristmasHours';
 
-export function Header({ overlay = false }) {
+export function Header({ overlay = false, faqActive = false }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -26,6 +26,7 @@ export function Header({ overlay = false }) {
         <Link href="/#services">Our services<ChevronDown size={15} /></Link>
         <Link href="/#about">Our workshop</Link>
         <Link href="/#mot">Check MOT</Link>
+        <Link href="/faq/" aria-current={faqActive ? 'page' : undefined}>FAQ</Link>
         <Link href="/contact/">Contact</Link>
       </nav>
       <Link className="dc-btn dc-primary dc-nav-book" href="/book/"><CalendarDays size={18} />Book a visit</Link>
@@ -99,6 +100,7 @@ export function Footer({ onBook }) {
             </section>
             <div className="dc-footer-contact-links">
               <a href={site.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
+              <a href={site.facebook} target="_blank" rel="noreferrer">Facebook</a>
               <a href="https://billing.dcmotorsltd.co.uk/" target="_blank" rel="noreferrer">View &amp; pay invoice</a>
               <Link href="/privacy/">Privacy &amp; cookies</Link>
             </div>

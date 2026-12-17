@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowLeft, ArrowRight, CalendarCheck, CalendarDays, CarFront, Check, ChevronDown, CircleDot, ClipboardCheck, Cog, Droplets, Gauge, MapPin, MessageCircle, ScanLine, Settings2, ShieldCheck, Snowflake, Wrench } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, CalendarCheck, CalendarDays, CarFront, Check, CircleDot, ClipboardCheck, Cog, Droplets, Gauge, MapPin, MessageCircle, ScanLine, Settings2, ShieldCheck, Snowflake, Wrench } from 'lucide-react';
 import { brakeJobs, jobsForService, publicServices, services } from '../lib/services';
 import { site } from '../lib/site';
 import { Header, Footer } from './Chrome';
@@ -40,13 +40,6 @@ const partsSuppliers = [
   ['Motor Parts Direct', 'motor-parts-direct.png'],
   ['Mercedes-Benz', 'mercedes-benz.webp', 'dc-supplier-logo-mercedes'],
   ['TSP', 'tsp.webp'],
-];
-const faq = [
-  ['Is my appointment confirmed when I submit a request?', 'Send us your vehicle details and a preferred visit date. The workshop will contact you to agree the work and confirm a time. Sending an enquiry does not confirm an appointment.'],
-  ['Can I get a quote before bringing my car in?', 'Yes. Choose the service you need and describe the work or symptoms. Photos can help explain your enquiry. Some work may require an inspection before a final price can be agreed.'],
-  ['Can I arrange my MOT and service together?', 'Yes. Choose the MOT + service package and share your preferred date. Our team will confirm the service, price and appointment with you.'],
-  ['Can I pay my invoice online?', 'The View & pay invoice link opens the existing DC Motors billing website. Payments are handled securely on the billing website.'],
-  ['Where are you and when are you open?', 'Find us at Unit 02, Neptune Business Park, Cheltenham, GL51 9FB. Published opening hours are Monday to Friday, 9:00am–6pm and Saturday, 9:30am–3pm. Closed on Sunday.'],
 ];
 
 function Icon({ name, ...props }) { const Component = icons[name] || CarFront; return <Component aria-hidden="true" {...props} />; }
@@ -137,8 +130,37 @@ function ServiceDialog({ service, close, request }) {
   );
 }
 
+function MotVisitDetails() {
+  return (
+    <section className="dc-container dc-service-details dc-mot-visit" aria-labelledby="mot-visit-title">
+      <div>
+        <h2 id="mot-visit-title">Plan your MOT visit</h2>
+        <p>Find DC Motors at {site.address}.</p>
+        <a href={site.maps} className="dc-text-link" target="_blank" rel="noreferrer">
+          <MapPin size={18} aria-hidden="true" />Get directions to the garage
+        </a>
+      </div>
+      <div className="dc-mot-visit-details">
+        <div>
+          <h3>Request an appointment</h3>
+          <p>Send your vehicle registration and preferred date. The workshop will get back to you to confirm a time.</p>
+        </div>
+        <div>
+          <h3>If the MOT finds a problem</h3>
+          <p>We’ll explain the findings and discuss any repairs with you. You can <Link href="/services/general-repairs/" className="dc-inline-link">request a repair quote</Link> before agreeing to the work.</p>
+        </div>
+        <div>
+          <h3>Book an MOT and service together</h3>
+          <p>If your car is also due for a service, choose our <Link href="/services/mot-service-package/" className="dc-inline-link">MOT and car service package</Link> to arrange both in one visit.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 export default function CustomerWebsite({ serviceSlug }) {
   const selected = services.find(s => s.slug === serviceSlug);
+  const isMotPage = selected?.slug === 'mot';
   const [modal, setModal] = useState(null);
   const root = useRef(null);
   const home = '/';
@@ -162,10 +184,23 @@ export default function CustomerWebsite({ serviceSlug }) {
       {selected ? <>
         <section className="dc-service-hero dc-container">
           <Link href={`${home}#services`} className="dc-back"><ArrowLeft size={16} />All services</Link>
-          <div className="dc-service-hero-grid"><div><Eyebrow>{selected.tag} / CHELTENHAM</Eyebrow><h1>{selected.title}<span>With care, by DC.</span></h1><ServicePrice service={selected} /><p>{selected.intro}</p><button className="dc-btn dc-primary" onClick={() => openRequest(selected.slug)}><Icon name={selected.icon} size={18} />{selected.action}</button></div><ServiceArtwork service={selected} /></div>
+          <div className="dc-service-hero-grid">
+            <div>
+              <Eyebrow>{selected.tag} / CHELTENHAM</Eyebrow>
+              <h1>{isMotPage ? 'MOT testing in Cheltenham' : <>{selected.title}<span>With care, by DC.</span></>}</h1>
+              <ServicePrice service={selected} />
+              <p>{selected.intro}</p>
+              <button className="dc-btn dc-primary" onClick={() => openRequest(selected.slug)}>
+                <Icon name={selected.icon} size={18} />{selected.action}
+              </button>
+            </div>
+            <ServiceArtwork service={selected} />
+          </div>
           {selected.slug === 'brake-repairs' && <BrakeJobList request={job => openRequest(selected.slug, { job })} />}
         </section>
-        <section className="dc-container dc-service-details" data-reveal><div><Eyebrow>MADE STRAIGHTFORWARD</Eyebrow><h2>A clear next step.<br />A car in good hands.</h2></div><div>{selected.includes.map((item, i) => <div className="dc-inclusion" key={item}><Check size={20} /><h3>{item}</h3><Check size={20} /></div>)}</div></section>
+        {isMotPage ? <MotVisitDetails /> : (
+          <section className="dc-container dc-service-details" data-reveal><div><Eyebrow>MADE STRAIGHTFORWARD</Eyebrow><h2>A clear next step.<br />A car in good hands.</h2></div><div>{selected.includes.map(item => <div className="dc-inclusion" key={item}><Check size={20} /><h3>{item}</h3><Check size={20} /></div>)}</div></section>
+        )}
       </> : <>
         <section className="dc-hero dc-video-hero" aria-label="DC Motors workshop">
           <HeroVideo />
@@ -297,7 +332,7 @@ export default function CustomerWebsite({ serviceSlug }) {
         </div>
         <div className="dc-about-copy" data-reveal style={{ '--delay': '130ms' }}>
           <h2>Proper care.<br />Personal service.</h2>
-          <p>At DC Motors, we believe good car care starts with an honest conversation. From your MOT and regular servicing to diagnosing a fault, we take pride in doing the work properly.</p>
+          <p>At DC Motors, we believe good car care starts with an honest conversation. From {selected ? 'your MOT' : <Link href="/services/mot/" className="dc-inline-link">MOT testing in Cheltenham</Link>} and regular servicing to diagnosing a fault, we take pride in doing the work properly.</p>
           <div className="dc-values">
             <div><Check />Clear advice, before the work begins</div>
             <div><Check />MOT testing, servicing and repairs together</div>
@@ -324,23 +359,6 @@ export default function CustomerWebsite({ serviceSlug }) {
 
       <CustomerReviews />
 
-      <section className="dc-container dc-section dc-faq" data-reveal>
-        <div>
-          <h2>Before you<br /><span>hand over the keys.</span></h2>
-          <p>Something else on your mind?</p>
-          <a href={site.whatsapp} target="_blank" rel="noreferrer" className="dc-btn dc-faq-whatsapp">
-            <MessageCircle size={18} aria-hidden="true" />Chat with us on WhatsApp
-          </a>
-        </div>
-        <div className="dc-questions">
-          {faq.map(([question, answer]) => (
-            <details key={question}>
-              <summary>{question}<ChevronDown size={18} /></summary>
-              <p>{answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
     </main>
 
     <Footer onBook={() => openRequest()} />
