@@ -1,0 +1,5 @@
+[[redirects]]
+  from = "https://starlit-kitsune-3f18fd.netlify.app/*"
+  to = "https://dcmotorsltd.co.uk/:splat"
+  status = 301
+  force = true
