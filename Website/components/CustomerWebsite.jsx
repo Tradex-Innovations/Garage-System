@@ -7,7 +7,7 @@ import { brakeJobs, jobsForService, publicServices, services } from '../lib/serv
 import { site } from '../lib/site';
 import { Header, Footer } from './Chrome';
 import MotSearch from './MotSearch';
-import CustomerReviews from './CustomerReviews';
+import CustomerReviews, { bookMyGarageListing, customerReviews, ServiceCustomerReview } from './CustomerReviews';
 import HeroVideo from './HeroVideo';
 import EnquiryDialog from './EnquiryDialog';
 import WebsiteDialog from './WebsiteDialog';
@@ -160,6 +160,7 @@ function MotVisitDetails() {
 
 export default function CustomerWebsite({ serviceSlug }) {
   const selected = services.find(s => s.slug === serviceSlug);
+  const serviceReview = customerReviews.find(review => review.serviceSlug === serviceSlug);
   const isMotPage = selected?.slug === 'mot';
   const [modal, setModal] = useState(null);
   const root = useRef(null);
@@ -193,6 +194,14 @@ export default function CustomerWebsite({ serviceSlug }) {
               <button className="dc-btn dc-primary" onClick={() => openRequest(selected.slug)}>
                 <Icon name={selected.icon} size={18} />{selected.action}
               </button>
+              {serviceReview && (
+                <>
+                  <a href={bookMyGarageListing} target="_blank" rel="noreferrer" className="dc-service-price-link dc-inline-link">
+                    Check price and availability on BookMyGarage
+                  </a>
+                  <ServiceCustomerReview review={serviceReview} />
+                </>
+              )}
             </div>
             <ServiceArtwork service={selected} />
           </div>
@@ -357,7 +366,7 @@ export default function CustomerWebsite({ serviceSlug }) {
 
       <PartsSuppliers />
 
-      <CustomerReviews />
+      {!serviceReview && <CustomerReviews />}
 
     </main>
 

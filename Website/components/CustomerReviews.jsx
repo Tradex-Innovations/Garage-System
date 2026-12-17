@@ -3,12 +3,35 @@
 import { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Star } from 'lucide-react';
 
-const listing = 'https://bookmygarage.com/garage-detail/dc-motors-limitedgl519fb/';
-const reviews = [
-  { name: 'Iker', service: 'MOT', score: 5, excerpt: 'Very kind and polite customer service.' },
-  { name: 'Nick', service: 'MOT and full service', score: 5, excerpt: 'Great service and Good Price for repairs' },
-  { name: 'Kamrul', service: 'Full service', score: 5, excerpt: 'The staff were extremely friendly, welcoming and professional.' },
+export const bookMyGarageListing = 'https://bookmygarage.com/garage-detail/dc-motors-limitedgl519fb/';
+export const customerReviews = [
+  { serviceSlug: 'mot', name: 'Iker', service: 'MOT', score: 5, excerpt: 'Very kind and polite customer service.' },
+  { serviceSlug: 'mot-service-package', name: 'Nick', service: 'MOT and full service', score: 5, excerpt: 'Great service and Good Price for repairs' },
+  { serviceSlug: 'full-service', name: 'Kamrul', service: 'Full service', score: 5, excerpt: 'The staff were extremely friendly, welcoming and professional.' },
 ];
+
+function ReviewStars({ score }) {
+  return (
+    <div className="dc-review-stars" role="img" aria-label={`${score} out of 5 stars`}>
+      {Array.from({ length: score }, (_, index) => <Star size={17} key={index} aria-hidden="true" />)}
+    </div>
+  );
+}
+
+export function ServiceCustomerReview({ review }) {
+  return (
+    <figure id="reviews" className="dc-review-card dc-service-review">
+      <ReviewStars score={review.score} />
+      <blockquote>“{review.excerpt}”</blockquote>
+      <figcaption>
+        <strong>{review.name}</strong> · {review.service}
+        <a href={bookMyGarageListing} target="_blank" rel="noreferrer" className="dc-inline-link">
+          Read reviews on BookMyGarage
+        </a>
+      </figcaption>
+    </figure>
+  );
+}
 
 export default function CustomerReviews() {
   const track = useRef(null);
@@ -33,16 +56,14 @@ export default function CustomerReviews() {
     <section id="reviews" className="dc-container dc-section dc-customer-reviews" aria-labelledby="customer-reviews-title" data-reveal>
       <div className="dc-review-heading">
         <h2 id="customer-reviews-title">What drivers say.</h2>
-        <a href={listing} target="_blank" rel="noreferrer" className="dc-text-link">
+        <a href={bookMyGarageListing} target="_blank" rel="noreferrer" className="dc-text-link">
           Read all reviews on BookMyGarage <ArrowRight size={18} aria-hidden="true" />
         </a>
       </div>
       <ul id="customer-review-cards" className="dc-review-track" role="list" ref={track} onScroll={updateEdges}>
-        {reviews.map(review => (
+        {customerReviews.map(review => (
           <li className="dc-review-card" key={review.name}>
-            <div className="dc-review-stars" role="img" aria-label={`${review.score} out of 5 stars`}>
-              {Array.from({ length: review.score }, (_, index) => <Star size={17} key={index} aria-hidden="true" />)}
-            </div>
+            <ReviewStars score={review.score} />
             <blockquote>“{review.excerpt}”</blockquote>
             <p><strong>{review.name}</strong><span>{review.service}</span></p>
           </li>
